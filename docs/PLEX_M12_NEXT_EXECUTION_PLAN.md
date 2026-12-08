@@ -8,13 +8,13 @@ This plan reconciles the current repository state with the next work required. I
 
 - Default branch: `master`.
 - Current reviewed base: `8e833ed24040c175510aa5c9180897c28569eb4e` (M12-A source-conditioning diagnostic merge).
-- No open pull requests were found during the 2026-11-28 review.
+- PR #235 is the active draft. The base remains unchanged as of the December 7 reconciliation.
 - M12-A implementation is present:
   - `scripts/plex_m12_data_audit.py` and its synthetic-only smoke tests.
   - `scripts/plex_m12_history_inventory.py` and its smoke tests.
   - `scripts/plex_m12_source_conditioning.py` and its CPU-only smoke tests.
   - `scripts/Invoke-PlexM12Conditioning.ps1`, guarded behind explicit `-Run`.
-- The source-conditioning GPU measurement is still unreported in the repository. Its CPU tests use synthetic logits and do not measure M11 weights.
+- Owner reports completing the GPU measurement; raw local receipt bytes remain unavailable to GitHub. Do not rerun or call the receipt verified until the independent audit passes.
 - No approved M12 exact-copy corpus has been collected or admitted. The historical 120/24 corpus has a narrower prior permission scope and is not automatically reusable.
 - The 256-train / 64-development / 64-sealed-holdout counts are a proposed specification, not existing data.
 - The M12 data auditor explicitly reports that rights are not independently verified and that a structural pass is not training approval.
@@ -102,7 +102,7 @@ The predeclared development gates in `PLEX_M11_FINAL_INVESTIGATION_M12_PLAN.md` 
 ## Immediate next actions
 
 1. Run Gate 0 CI and record its result.
-2. Ask the owner to run Gate 1 locally because GitHub cannot access the owner's WSL checkpoint or GPU artifacts.
+2. Audit the existing owner-local Gate 1 evidence using the new read-only receipt verifier; do not repeat the completed diagnostic.
 3. Review the resulting report before collecting or admitting real M12 data.
 4. Keep training paused until a separate, exact-scope approval is recorded.
 
@@ -117,3 +117,22 @@ The predeclared development gates in `PLEX_M11_FINAL_INVESTIGATION_M12_PLAN.md` 
 - No merge to `master` or training run is implied by this planning document.
 
 **Decision rule:** progress is measured by verified evidence and narrowly demonstrated transfer, not by commits, training loss alone, update count or the number of artifacts produced.
+
+## December 7 reconciliation — owner-reported evidence, not yet verified
+
+Owner-reported directory: `/home/quali/plex-nano/training/artifacts/plex600-m12-conditioning-20261208-025905-21272`.
+
+- report.json: `4d667c562e76e5bb390bf48653d72825c6d73dfafc750e81569586834c837ca6`
+- rows.jsonl: `6d4bc41f5d3ce8eaf32ccdda50983ca168bbe65c38d2667c6a92b7242c2ca48d`
+
+After synchronizing this reviewed code, run the standard-library-only verifier:
+
+    python3 -I -S scripts/plex_m12_evidence_audit.py --evidence-dir training/artifacts/plex600-m12-conditioning-20261208-025905-21272
+
+This binds the exact reported byte hashes, checks frozen case identities and receipt flags, recomputes per-case and grouped metrics and preference-switch counts from saved token statistics, and prints JSON to stdout. It cannot recompute logits from weights or establish GPU execution independently; the receipt lacks raw logits. Numeric findings remain unavailable until the owner provides the output or original bytes. Never infer model learning from the teacher-forced scores.
+
+The data audit now also rejects duplicate exact source bytes within either split, and hashes the same manifest bytes it parsed. This is not proof of semantic diversity, true provenance, or an admitted corpus.
+
+### M12-B/C and M13 decision
+
+Before proposing B, obtain verified receipt results, genuine owner-authored data, frozen tokenizer roundtrips, M9/M11 paired read-only evaluation (or document verified M9 unavailability), and measured memory/disk feasibility. A future worker must prove causal target-only masking (first answer label at final prompt position, terminal EOS once, prompt and padding ignored), split isolation, finite loss/gradient checks, strict eight-update ceiling and immutable original weights. No real optimizer or training entry point is added here. C requires a separate receipt and 50-update approval, evaluation at 10/25/50 and unchanged predeclared development gates: 48/64 exact+EOS, 24/32 unseen identifiers, 12/16 transfer, at most 3/64 immediate EOS. M13 is a proposal for narrow verified JavaScript edits only after genuine unseen copying transfers; keep the 600M architecture, frozen reference checkpoint, no external model, and sealed holdout. Do not promote a phase on loss alone.

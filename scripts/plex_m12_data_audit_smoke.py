@@ -116,6 +116,14 @@ class M12DatasetAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identical source leakage"):
             audit.audit_manifest(self.root / "manifest.json")
 
+    def test_repeated_source_with_new_identity_rejected(self):
+        a, b = self.data["train"][:2]
+        for key in ("source", "expected", "sourceSha256", "expectedSha256"):
+            b[key] = a[key]
+        self.write_all()
+        with self.assertRaisesRegex(ValueError, "Repeated exact source"):
+            audit.audit_manifest(self.root / "manifest.json")
+
     def test_owner_rights_training_and_target_mismatch_refused(self):
         self.data["train"][0]["trainingAuthorized"] = True
         self.write_all()
