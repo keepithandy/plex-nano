@@ -113,6 +113,7 @@ def audited_split(root, split, expected_meta):
     refuse_if(digest(raw) == expected_meta["sha256"], "Split SHA-256 mismatch")
     rows = []
     seen = set()
+    source_hashes = set()
     for number, raw_line in enumerate(raw.splitlines(keepends=True), start=1):
         refuse_if(len(raw_line) <= MAX_RECORD_BYTES and raw_line.endswith(b"\n"),
                   "M12 record is too large or not newline terminated")
@@ -120,6 +121,8 @@ def audited_split(root, split, expected_meta):
         row = checked_record(value, split)
         refuse_if(row["id"] not in seen, "Repeated ID within M12 split")
         seen.add(row["id"])
+        refuse_if(row["sourceSha256"] not in source_hashes, "Repeated exact source within M12 split")
+        source_hashes.add(row["sourceSha256"])
         rows.append(row)
     refuse_if(len(rows) == expected_meta["count"], "Wrong M12 row count")
     return rows
@@ -130,7 +133,9 @@ def audit_manifest(path: Path):
               and path.stat().st_size <= MAX_MANIFEST_BYTES,
               "Manifest must be a regular, non-symlink small JSON file")
     root = path.parent.resolve(strict=True)
-    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest_bytes = path.read_bytes()
+    refuse_if(len(manifest_bytes) <= MAX_MANIFEST_BYTES, "Manifest exceeds size limit")
+    manifest = json.loads(manifest_bytes.decode("utf-8"))
     refuse_if(type(manifest) is dict and set(manifest) == {
         "schema", "modelFamily", "status", "trainingAuthorized",
         "rightsVerification", "splits", "sealedHoldout",
@@ -164,7 +169,7 @@ def audit_manifest(path: Path):
               "Development slices do not meet predeclared minimum counts")
     return {
         "schema": SCHEMA,
-        "manifestSha256": digest(path.read_bytes()),
+        "manifestSha256": digest(manifest_bytes),
         "trainingAuthorized": False,
         "rightsIndependentlyVerified": False,
         "holdoutContentOpened": False,
