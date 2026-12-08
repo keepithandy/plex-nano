@@ -28,3 +28,4 @@ jobs:
       - run: python -I -S scripts/plex_m12_data_audit_smoke.py -v
       - run: python -I -S scripts/plex_m12_source_conditioning_smoke.py -v
       - run: python -I -S scripts/plex_m12_history_inventory_smoke.py -v
+      - run: python -I -S scripts/plex_m12_training_contract_smoke.py -v

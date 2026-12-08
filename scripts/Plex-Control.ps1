@@ -15,7 +15,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('help', 'status', 'review', 'approve', 'train', 'backup', 'evaluate')]
+  [ValidateSet('help', 'status', 'review', 'approve', 'train', 'backup', 'evaluate', 'm12-evidence')]
   [string]$Action = 'help',
   [Parameter(Position = 1)]
   [ValidateSet('m7', 'm9')]
@@ -66,6 +66,7 @@ Plex 600M — Windows PowerShell launcher (WSL2 runs CUDA)
   plex backup m9        Verify and copy M9 weights and report to Windows
   plex backup m7        Verify and copy M7 weights and report to Windows
   plex evaluate m7      Generate M8 development outputs from the verified M7
+  plex m12-evidence     Audit the existing M12-A receipts; no GPU or training
   plex help             Show these commands
 
 Approval is never inferred from a passing preflight. No M9 evaluation shortcut
@@ -108,8 +109,16 @@ else:
     print("M9 owner approval file: absent")
 '@
     Invoke-PlexPython -Code $code
+    Write-Host 'M12-A: owner reports diagnostic complete; use plex m12-evidence to verify saved receipts.'
+    Write-Host 'M12-B/C: blocked pending evidence, data, resource checks and separate approval.'
     & wsl.exe -d $Distro -- nvidia-smi --query-gpu=name,memory.free --format=csv
     if ($LASTEXITCODE -ne 0) { Write-Warning 'GPU memory query unavailable.' }
+    break
+  }
+  'm12-evidence' {
+    Write-Host 'M12-A: saved-receipt audit only. M12-B/C training not authorized.'
+    & wsl.exe -d $Distro --cd $Project -- python3 -I -S scripts/plex_m12_evidence_audit.py --evidence-dir training/artifacts/plex600-m12-conditioning-20261208-025905-21272
+    if ($LASTEXITCODE -ne 0) { throw 'M12-A receipt audit failed; training remains paused.' }
     break
   }
   'review' {
