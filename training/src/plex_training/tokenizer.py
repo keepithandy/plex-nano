@@ -116,9 +116,11 @@ class PlexTokenizer:
         settings = _read_json(directory / "tokenizer-config.json")
         if settings.get("codec") != CODEC:
             raise ValueError("Unsupported Plex tokenizer codec")
-        if sha256_file(directory / "tokenizer.json") != settings.get("tokenizerSha256"):
+        raw = (directory / "tokenizer.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != settings.get("tokenizerSha256"):
             raise ValueError("Tokenizer hash does not match its settings")
-        instance = cls(Tokenizer.from_file(str(directory / "tokenizer.json")))
+        # Parse the exact bytes whose identity was checked, not a reopened path.
+        instance = cls(Tokenizer.from_str(raw.decode("utf-8")))
         if instance.vocabulary_size != settings.get("actualVocabularySize"):
             raise ValueError("Tokenizer vocabulary does not match its settings")
         return instance
