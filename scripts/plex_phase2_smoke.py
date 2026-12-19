@@ -204,6 +204,23 @@ class Phase2Tests(unittest.TestCase):
                 cases, suite_hash, dest / "baseline.jsonl", dest / "alternative.jsonl"
             )
 
+    def test_verified_bytes_are_scored_without_reopening_file(self):
+        cases, suite_hash, dest, _ = self.make_provenance_run()
+        path = dest / "baseline.jsonl"
+        verified = phase2.validate_raw_pair(cases, suite_hash, path, dest / "alternative.jsonl")
+        path.write_text("invalid", encoding="utf-8")
+        self.assertEqual(phase2.score_model(cases, path, raw=verified["baseline"])["emptyEos"], 33)
+
+    def test_blank_refusal_and_whitespace_generation_are_not_successes(self):
+        cases, _ = phase2.load_cases()
+        path = self.folder / "raw.jsonl"
+        rows = [{"id": c["id"], "text": "REFUSE:" if "refusalContains" in c else " ",
+                 "stop": "eos", "generatedTokens": 1} for c in cases]
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        score = phase2.score_model(cases, path)
+        self.assertEqual(score["refusals"], [0, 13])
+        self.assertEqual(score["emptyEos"], 0)
+
     def test_cli_requires_both_models_or_neither(self):
         run = subprocess.run([
             sys.executable, "-I", "-S", str(PHASE2_PATH),

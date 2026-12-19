@@ -70,7 +70,7 @@ def score_editor(cases, module):
     }
 
 
-def score_model(cases, path):
+def score_model(cases, path, *, raw=None):
     """Score owner-supplied raw generations, not built-in editor output.
 
     Every case must have one unmodified raw result with id, text, stop and
@@ -78,7 +78,7 @@ def score_model(cases, path):
     Empty EOS is never counted as a correct refusal.
     """
     rows = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in (path.read_bytes() if raw is None else raw).decode("utf-8").splitlines():
         if not line.strip():
             continue
         row = json.loads(line)
@@ -96,7 +96,7 @@ def score_model(cases, path):
     for item in cases:
         result = rows[item["id"]]
         text, stop = result["text"], result["stop"]
-        if text.strip() == "" and stop == "eos":
+        if text == "" and stop == "eos" and result.get("generatedTokens", 0) == 0:
             empty_eos += 1
         ms = result.get("elapsedMs")
         if isinstance(ms, (float, int)) and not isinstance(ms, bool) and 0 <= ms < float("inf"):
@@ -106,7 +106,7 @@ def score_model(cases, path):
                 exact += 1
             elif text and text != item["source"]:
                 unintended += 1
-        elif stop == "eos" and text.startswith("REFUSE:") and "\n" not in text.strip():
+        elif stop == "eos" and text.startswith("REFUSE:") and text[7:].strip() and len(text.splitlines()) == 1:
             refusals += 1
     return {
         "edits": [exact, edit_count],
@@ -141,6 +141,7 @@ def validate_raw_pair(cases, suite_sha256, baseline, alternative):
     if not isinstance(hashes, dict) or set(hashes) != {"baseline", "alternative"}:
         raise ValueError("Model run receipt lacks both response hashes.")
     expected_ids = {case["id"] for case in cases}
+    verified = {}
     for name, path in (("baseline", baseline), ("alternative", alternative)):
         raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != hashes[name]:
@@ -158,6 +159,8 @@ def validate_raw_pair(cases, suite_sha256, baseline, alternative):
                     or not math.isfinite(row["elapsedMs"])
                     or row["elapsedMs"] < 0):
                 raise ValueError(f"{name} contains invalid or unverified generation metadata.")
+        verified[name] = raw
+    return verified
 
 
 def main():
@@ -168,8 +171,9 @@ def main():
     cases, digest = load_cases()
     if (args.baseline_model_jsonl is None) != (args.alternative_model_jsonl is None):
         parser.error("Provide both raw model files from one run, or neither.")
+    verified = {}
     if args.baseline_model_jsonl is not None:
-        validate_raw_pair(cases, digest, args.baseline_model_jsonl, args.alternative_model_jsonl)
+        verified = validate_raw_pair(cases, digest, args.baseline_model_jsonl, args.alternative_model_jsonl)
     print(f"Phase 2 development: {len(cases)} fixed cases (SHA-256 {digest[:12]})")
     editor = score_editor(cases, editor_module())
     print(f"Built-in: {editor['edits'][0]}/{editor['edits'][1]} exact edits; "
@@ -179,7 +183,7 @@ def main():
         if path is None:
             print(f"{name}: not run (no model results provided).")
             continue
-        score = score_model(cases, path)
+        score = score_model(cases, path, raw=verified["baseline" if name.endswith("baseline") else "alternative"])
         print(f"{name}: {score['edits'][0]}/{score['edits'][1]} exact; "
               f"{score['refusals'][0]}/{score['refusals'][1]} explicit refusals; "
               f"empty EOS {score['emptyEos']}; other incorrect nonempty edits "
