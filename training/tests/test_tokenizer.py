@@ -163,6 +163,16 @@ class TokenizerTests(unittest.TestCase):
                 self.assertEqual(main(common + ["--vocab-size", "16385"]), 2)
                 self.assertEqual(main(common + ["--vocab-size", "300"]), 0)
 
+    def test_load_parses_verified_snapshot_without_reopening_path(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            train_tokenizer(self.dataset(root), root / "bundle", vocab_size=300)
+            from unittest.mock import patch
+            from plex_training import tokenizer as module
+            with patch.object(module, "sha256_file", side_effect=AssertionError("reopened hash path")):
+                loaded = PlexTokenizer.load(root / "bundle")
+            self.assertEqual(loaded.decode(loaded.encode("let x = 1;\n")), "let x = 1;\n")
+
     def test_saved_tokenizer_hash_is_checked(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
