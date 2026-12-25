@@ -1,26 +1,194 @@
 <a id="top"></a>
 
 <p align="center">
-  <img src="./docs/assets/plex-nano-banner.svg" alt="Plex Nano — coding models trained from scratch" width="1200">
+  <img src="./docs/assets/plex-nano-banner.svg" alt="Plex research project" width="1200">
 </p>
 
 <div align="center">
 
-# Plex · Coding models trained from scratch
+# Plex · Local coding models & research
 
-**Plex starts with random model weights. Its local coding console lets you try the trained checkpoint on code you supply.**
+**Local coding assistance, open-weight model adaptation, and reproducible scratch-model research. Plex 7B is the current experimental track.**
 
+[![Plex 7B](https://img.shields.io/badge/Plex_7B-QLoRA_research-18786c?style=for-the-badge&labelColor=151933)](#p7)
 [![Console](https://img.shields.io/badge/local_console-JavaScript_edits-3567a5?style=for-the-badge&labelColor=151933)](#console)
 [![Nano](https://img.shields.io/badge/Nano-27.6M_baseline-18786c?style=for-the-badge&labelColor=151933)](#nano)
 [![Checkpoint](https://img.shields.io/badge/Plex_600M-M11_results-7257a5?style=for-the-badge&labelColor=151933)](#m11)
 
 ![Languages](https://img.shields.io/badge/research-HTML_%2F_CSS_%2F_JavaScript-3567a5?style=flat-square&labelColor=151933)
-![Training](https://img.shields.io/badge/training-paused-52617c?style=flat-square&labelColor=151933)
+![Training](https://img.shields.io/badge/scratch_training-paused-52617c?style=flat-square&labelColor=151933)
 [![License](https://img.shields.io/badge/license-MIT-18786c?style=flat-square&labelColor=151933)](LICENSE)
 
-[Model origins](#origins) · [Try the console](#console) · [Read the M11 results](#m11) · [Trace the 600M experiments](#research) · [Explore Plex Nano](#nano) · [Find your way around](#guide)
+[Plex 7B](#p7) · [Model origins](#origins) · [Try the console](#console) · [Read the M11 results](#m11) · [Trace the 600M experiments](#research) · [Explore Plex Nano](#nano) · [Find your way around](#guide)
 
 </div>
+
+---
+
+<a id="p7"></a>
+
+## Plex 7B — local coding assistant and adapter research
+
+**Plex 7B is the current experimental development track.** Unlike the original Nano and 600M models, it adapts an existing pretrained coding foundation rather than training billions of parameters from random initialization. The original scratch-trained research remains intact and is documented below.
+
+[Research foundation PR #239](https://github.com/keepithandy/plex-nano/pull/239) has been merged into master. This establishes experimental infrastructure, not production acceptance or promotion of a trained adapter.
+
+### Model identity and runtime
+
+| Component | Configuration |
+|---|---|
+| Foundation | [Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct) |
+| Pinned revision | `c03e6d358207e414f1eca0bb1891e29f1db0e242` |
+| Adaptation | QLoRA / PEFT, frozen pretrained base |
+| Quantization | NF4, double quantization, BF16 compute |
+| Inference limits | 4,096 context tokens; 1,024 output-token cap |
+| Decoding | Native chat template, greedy decoding |
+| Default | Unmodified foundation; adapter loading is explicit |
+| Execution | Local CUDA inference, private subprocess pipes, no network listener |
+| Tested host | Windows PowerShell, Ubuntu WSL2, RTX 4080 SUPER (16 GB class) |
+| Owner-reported environment | Python 3.12.16, PyTorch 2.11.0+cu128, Transformers 5.27.1, PEFT 0.22.0, bitsandbytes 0.51.0 |
+
+The 7B foundation is not an independently pretrained Plex model. Its upstream weights, tokenizer and applicable upstream license terms remain distinct from the repository's MIT-licensed code. Foundation selection remains experimental.
+
+### Local architecture
+
+```mermaid
+flowchart TD
+    A[Local dashboard] --> B[Chat history and supplied workspace]
+    B --> C[Private JSONL client]
+    C --> D[Persistent CUDA worker]
+    D --> E[Pinned quantized Qwen foundation]
+    F[Optional validated local checkpoint] --> D
+    D --> G[Streamed output and identity metrics]
+    G --> A
+    A --> H[Review proposed diff]
+    H --> I[Explicit accept reject undo or save as]
+```
+
+The persistent worker loads the foundation once, supports request IDs, streaming, health diagnostics, cancellation and shutdown. Conversation history is bounded and older turns are evicted when the context budget is exceeded. Workspace editing operates on supplied source, proposes complete replacement source as JSON, displays a diff and requires explicit user action. Save-as uses an unused destination; UTF-8 BOM and CRLF preservation are supported. The assistant does not automatically discover repositories or execute generated code.
+
+### Launching the experimental dashboard
+
+The owner-verified route uses an existing WSL checkout at ~/plex-7b, an isolated .venv-p7 environment, CUDA-compatible dependencies and the pinned foundation already present in the local Hugging Face cache. The launcher checks these prerequisites and sets offline mode; it does not automatically download weights.
+
+From Windows PowerShell:
+
+```powershell
+wsl -d Ubuntu -- bash -lc 'bash ~/plex-7b/scripts/start-plex7b.sh'
+```
+
+This uses the existing native WSL launcher. It is not a fresh-install recipe. A PowerShell wrapper also exists at [scripts/Start-Plex7B.ps1](scripts/Start-Plex7B.ps1), but HOME resolution previously failed on the owner setup. The npm packaging path has not been revalidated for P7. Use the direct WSL route when troubleshooting. The older console remains a separate historical workflow.
+
+### First QLoRA training experiment
+
+The owner completed a controlled 100-optimizer-step adaptation experiment on December 24, 2026 (local time). The base was frozen; only adapter parameters were trained.
+
+| Training setting | Recorded value |
+|---|---|
+| Trainable parameters | 40,370,176 |
+| LoRA rank / alpha / dropout | 16 / 32 / 0.05 |
+| Training context | 1,024 tokens |
+| Microbatch / accumulation | 1 / 16 |
+| Optimizer / learning rate | AdamW / 0.0001 |
+| Seed | 42 |
+| Dataset | 20 training records, 4 development records |
+| Training presentations | 1,600 |
+| Checkpoints | Every 10 steps through step 100 |
+| Peak reserved GPU memory | Approximately 9.74 GiB |
+| Steps 4–100 duration | 436.4 seconds |
+
+| Optimizer step | Training loss | Mean development loss (approx.) |
+|---:|---:|---:|
+| 1 | 0.347924 | 0.428297 |
+| 10 | 0.049325 | 0.062497 |
+| 20 | 0.001847 | 0.040362 |
+| 30 | 0.000141 | 0.034623 |
+| 50 | 0.00001758 | 0.031232 |
+| 90 | 0.00000932 | 0.031001 |
+| 100 | 0.00000821 | 0.031253 |
+
+The run resumed at intermediate steps; uninterrupted equivalence is not established. Near-zero training loss on such a small dataset suggests memorization, and development loss plateaus. Step 100 is not automatically the best checkpoint. Loss is not an executed coding benchmark.
+
+<details>
+<summary>Training provenance and checkpoint identity</summary>
+
+- Training engine: `0762f6665a98283bc528c9b32096c4fac266cd73`.
+- Dataset SHA-256: `67a18bfa6e995017a9d40c37c2f75a694b4b47210c8126ab733990f88aec353e`.
+- Step-100 adapter SHA-256: `309beb9ca1b2c398d070ce35727481b7f697aaed3928a3e8d12818f182b19c9f`.
+- Local checkpoint roots contain state.json and adapter/; the standalone final adapter directory is not currently supported by the explicit checkpoint loader.
+- Weights, local reports and caches are not distributed by this README. Full local artifacts were not independently inspected.
+
+</details>
+
+### Evaluation and measured results
+
+The initial eight-case foundation pilot included two generation tasks, two bug fixes, two exact edits and two multi-file tasks.
+
+| Metric | Owner-reported result |
+|---|---:|
+| EOS completion | 8/8 |
+| Strict format compliance | 3/8 |
+| Structural equivalence on reference-source tasks | 4/4 |
+| Manual logical correctness (not executed) | 7/8 |
+| Model load | 11.50 seconds |
+| Peak reserved GPU memory | 5.47 GiB |
+
+One bug-fix answer incorrectly used Python's isdigit for an ASCII-only requirement. The pilot is not a comprehensive model score. See [baseline receipt](benchmarks/p7/baseline-001.md) and [pilot cases](benchmarks/p7/pilot.json).
+
+The step-100 checkpoint was subsequently loaded on the owner GPU with zero trainable parameters during inference. The reported load was 11.75 seconds, peak reserved memory approximately 5.49 GiB, and one 46-token generation ran at 15.27 tokens/s. Its second-largest-distinct-integer function was correct by inspection, not execution.
+
+The comparative runner then tested six candidates on one identical pilot prompt using one resident foundation:
+
+| Candidate | Output tokens | Tokens/s | Format |
+|---|---:|---:|---|
+| Base | 73 | 28.88 | Fail |
+| Step 10 | 63 | 20.04 | Pass |
+| Step 30 | 34 | 20.23 | Pass |
+| Step 50 | 34 | 20.75 | Pass |
+| Step 90 | 34 | 20.64 | Pass |
+| Step 100 | 34 | 20.53 | Pass |
+
+All six reached EOS and matched their expected model identities. Later adapters used a quadratic counting approach where the base and step 10 used linear counting. Improved format on one prompt does not establish improved correctness or efficiency. Cold versus warmed execution also confounds timing.
+
+### Verification and safety boundaries
+
+| Capability | Evidence status |
+|---|---|
+| Persistent inference, chat, workspace preview | Owner-verified local operation |
+| 100-step adapter training | Owner-reported completed run |
+| Adapter validation | 16/16 CPU tests passed at recorded revision |
+| Comparative runner | 4/4 CPU tests passed; six-candidate GPU smoke completed |
+| Trusted sandbox probe | Owner-reported pass |
+| Sandbox security regression suite | 15 tests committed; execution not yet verified |
+| Independent 100-case functional evaluation | Pending |
+| Production adapter selection / dashboard promotion | Not approved |
+| Full CI and package validation | Not established |
+
+The Bubblewrap transport is restricted to trusted fixtures. **Never execute raw model output through it.** Aggregate resource/process enforcement, AST allowlisting, reliable setup-error classification and trusted functional assertions remain outstanding. Model-generated changes require review. The system is experimental, not a production security boundary.
+
+### Development roadmap
+
+1. Run and reconcile the sandbox regression suite.
+2. Complete fail-closed functional evaluation and independently reviewed 100-case benchmark (25 generation, 30 bug fixes, 25 edits, 20 multi-file).
+3. Preserve disjoint training and evaluation data; compare base and saved checkpoints on identical prompts, scoring correctness, fidelity, format, retention and efficiency separately.
+4. Select a checkpoint only after evidence supports it; retain the base default until explicit promotion.
+5. Improve dashboard process isolation, large-edit handling, model registry and packaging. Known issues include Ctrl+C during paste potentially terminating the worker and incomplete multi-file workspace support.
+6. Expand curated training only after evaluation and provenance gates are established.
+
+### P7 source map
+
+| Area | Source |
+|---|---|
+| Research and evidence | [Execution ledger](docs/PLEX-P7-EXECUTION-LEDGER.md) · [Foundation survey](docs/PLEX-P7-01-FOUNDATION-RESEARCH.md) |
+| Dashboard | [PlexLocal.py](scripts/PlexLocal.py) · [Dashboard roadmap](docs/PLEX-P7-DASHBOARD-ROADMAP.md) |
+| Inference | [Worker](scripts/plex_p7_worker.py) · [Client](scripts/plex_p7_client.py) |
+| Chat and editing | [Chat](scripts/plex_p7_chat.py) · [Workspace](scripts/plex_p7_workspace.py) |
+| Training | [Trainer](scripts/plex_p7_train.py) · [Expanded dataset](training/p7/expanded-001.json) |
+| Evaluation | [Benchmark](scripts/plex_p7_benchmark.py) · [Comparison](scripts/plex_p7_compare.py) |
+| Sandbox | [Trusted transport](scripts/plex_p7_sandbox.py) · [Regression tests](scripts/test_plex_p7_sandbox.py) |
+| Adapter tests | [Validation](scripts/test_plex_p7_adapter.py) · [Comparison tests](scripts/test_plex_p7_compare.py) |
+
+All measured P7 results above are owner-reported and revision-specific, not independently reproduced in this documentation update. Historical ledger entries describing an unmerged draft are superseded by the final [PR #239 closeout](https://github.com/keepithandy/plex-nano/pull/239).
 
 ---
 
@@ -28,7 +196,7 @@
 
 ## 🧬 Where the weights come from
 
-**Both Plex models began with randomly initialized weights.** The team implemented the models in PyTorch and trained its own weights. Neither track imports pretrained weights from Qwen, GPT, or another base model. “From scratch” describes the origin of the weights. Plex uses established Transformer designs, PyTorch, and a byte-level BPE tokenizer fitted on project data. [Training workspace](training/README.md) · [600M architecture](docs/PLEX-600M-ARCHITECTURE-REVIEW.md)
+**The two historical Plex scratch models began with randomly initialized weights.** The team implemented the models in PyTorch and trained its own weights. Neither historical scratch track imports pretrained weights from Qwen, GPT, or another base model. “From scratch” describes the origin of the weights. Plex uses established Transformer designs, PyTorch, and a byte-level BPE tokenizer fitted on project data. [Training workspace](training/README.md) · [600M architecture](docs/PLEX-600M-ARCHITECTURE-REVIEW.md)
 
 | What you’re using | Where its behavior comes from |
 |---|---|
@@ -43,7 +211,7 @@
 
 <a id="console"></a>
 
-## 💻 Try the local console
+## 💻 Historical 600M local console
 
 Launch the installed `plex` command to open the dashboard. From a source checkout, run `npm ci`, `npm run build`, then `npm start`, or open it directly with `python scripts/PlexLocal.py`. The dashboard ships in the package and uses Python 3.12 on the tested Windows setup. Type `/clear` to redraw it, `/status` to inspect your session, or `/exit` to quit. Model suggestions use the owner's WSL environment and saved M11 weights. [Dashboard source](scripts/PlexLocal.py) · [Phase 0 smoke test](docs/PLEX_PHASE_0_BASELINE.md)
 
@@ -78,7 +246,7 @@ The owner’s session produced this diff. The identifier changes at its declarat
 
 Each successful open or paste starts a new editing session. If the buffer has unsaved edits, Plex refuses to switch sources until you save a new copy or explicitly use `discard`. Verified edits show their changed ranges in the pre-edit buffer.
 
-**Phase 2 has started:** the editor also understands a few bounded paraphrases such as `Change the variable value to count`, `Call this variable count instead`, or `Make value equal to 3`. These are **built-in interpretations**, not Plex 600M model achievements. The [33-case development scorecard](docs/PLEX_PHASE_2_START.md) reports editor results separately from the **now measured** raw 600M outputs: **0/20 correct model edits** under both prompt formats, with **33/33 empty EOS** in each (66/66 total). The subsequent M11 prompt study recovered **2/2 familiar training copies** but **0/2 unseen copies**, and all **8/8 changed-prompt cases** ended immediately at EOS. [M11 evidence audit and M12 research-only plan](docs/PLEX_M11_FINAL_INVESTIGATION_M12_PLAN.md). Training remains paused; no new model competence is claimed. The built-in rename checks flat integer declarations and simple `console.log` calls. It explains refusals for cases such as duplicate declarations, conflicting names, or nested syntax. Use `diff` to review and `undo` to restore the previous buffer before saving a copy. Opened UTF-8 files retain their BOM and line endings in saved copies unless the requested edit changes that text. [File editing smoke test](scripts/plex_phase1_smoke.py)
+**Phase 2 has started:** the editor also understands a few bounded paraphrases such as `Change the variable value to count`, `Call this variable count instead`, or `Make value equal to 3`. These are **built-in interpretations**, not Plex 600M model achievements. The [33-case development scorecard](docs/PLEX_PHASE_2_START.md) reports editor results separately from the **now measured** raw 600M outputs: **0/20 correct model edits** under both prompt formats, with **33/33 empty EOS** in each (66/66 total). The subsequent M11 prompt study recovered **2/2 familiar training copies** but **0/2 unseen copies**, and all **8/8 changed-prompt cases** ended immediately at EOS. [M11 evidence audit and M12 research-only plan](docs/PLEX_M11_FINAL_INVESTIGATION_M12_PLAN.md). Scratch-model training remains paused; no new 600M model competence is claimed. The built-in rename checks flat integer declarations and simple `console.log` calls. It explains refusals for cases such as duplicate declarations, conflicting names, or nested syntax. Use `diff` to review and `undo` to restore the previous buffer before saving a copy. Opened UTF-8 files retain their BOM and line endings in saved copies unless the requested edit changes that text. [File editing smoke test](scripts/plex_phase1_smoke.py)
 
 In an earlier console version, “Rename value to count and keep its value at 1.” reached the checkpoint and returned EOS (end of sequence) with an empty suggestion. The current console recognizes that wording for supported snippets and prints `Built-in Python edit applied.` Requests routed to inference display `Generating locally with Plex 600M M11 step 200...`. Empty responses are reported explicitly. Incomplete `rename`, `set`, and `replace` command forms refuse rather than silently invoke the checkpoint; these safeguards are editor behavior, not improved M11 model performance.
 
@@ -190,7 +358,7 @@ One saved JavaScript case makes the failure concrete. The requested result conta
 
 ## 🗺️ Development and repository guide
 
-Training is paused. The current development work starts with the existing weights and console. The first practical milestone is a dependable edit to a supplied file. The console should preserve unrelated code, show the diff, and let the user save or undo it. Later phases cover ordinary-language commands, inference review and a packaged local preview. [Master development roadmap](PLEX-MASTER-ROADMAP.md)
+Scratch-model training is paused. The current P7 experimental adaptation track is described above. The historical console development work starts with the existing weights and console. The first practical milestone is a dependable edit to a supplied file. The console should preserve unrelated code, show the diff, and let the user save or undo it. Later phases cover ordinary-language commands, inference review and a packaged local preview. [Master development roadmap](PLEX-MASTER-ROADMAP.md)
 
 | Destination | What you’ll find |
 |---|---|
