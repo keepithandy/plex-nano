@@ -88,6 +88,8 @@ class Engine:
 def serve(reader, writer, factory=Engine):
     lock = threading.Lock()
     active = None
+    idle = threading.Event()
+    idle.set()
     seen = set()
 
     def emit(id_, kind, payload):
@@ -106,8 +108,10 @@ def serve(reader, writer, factory=Engine):
         try:
             emit(id_, "started", {})
             result = engine.generate(payload, stop, lambda text: emit(id_, "delta", {"text": text}))
+            idle.set()
             emit(id_, "cancelled" if stop.is_set() else "result", result)
         except Exception as exc:
+            idle.set()
             emit(id_, "error", {"code": "generation_failed", "message": str(exc)})
 
     try:
@@ -135,7 +139,7 @@ def serve(reader, writer, factory=Engine):
                 payload = req.get("payload", {})
                 if not isinstance(payload, dict):
                     raise ValueError("Invalid payload")
-                busy = active is not None and active[2].is_alive()
+                busy = not idle.is_set()
                 if kind == "health":
                     emit(id_, "result", {"state": "generating" if busy else "ready",
                                          "model": MODEL, "revision": REVISION})
@@ -143,6 +147,9 @@ def serve(reader, writer, factory=Engine):
                     if busy:
                         emit(id_, "error", {"code": "busy"})
                         continue
+                    if active is not None:
+                        active[2].join()
+                    idle.clear()
                     stop = threading.Event()
                     thread = threading.Thread(target=run, args=(id_, payload, stop))
                     active = (id_, stop, thread)
