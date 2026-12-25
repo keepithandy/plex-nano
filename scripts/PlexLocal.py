@@ -605,38 +605,56 @@ def main():
 
 
 def p7_dashboard():
-    """Explicit preview mode; legacy editor remains unchanged."""
-    from plex_p7_client import Client, safe_text
-    print("PLEX 7B | Qwen development foundation | backend preview")
-    print("Loading local model; /exit quits, /status checks worker.")
-    client = Client()
-    try:
-        print("Ready:", safe_text(client.identity))
+    """Opt-in conversational mode; history stays in memory."""
+    from plex_p7_client import Client, RequestError, safe_text
+    from plex_p7_chat import Conversation, format_metrics
+    print("=" * 56)
+    print("PLEX 7B  |  LOCAL CODING ASSISTANT")
+    print("Development foundation | NF4 | 4096-token context")
+    print("=" * 56)
+    print("Loading local model...")
+    with Client() as client:
+        chat = Conversation(client)
+        print("Model:", safe_text(client.identity.get("model", "unknown")))
+        print("Revision:", safe_text(client.identity.get("revision", "unknown")))
+        print("/status  /reset  /tokens N  /exit")
         while True:
-            request = input("plex7> ").strip()
+            request = input("\nYou > ").strip()
             if not request:
                 continue
             if request in {"/exit", "/quit"}:
                 break
             if request == "/status":
                 print(safe_text(client.request("health")))
+                print("Retained turns:", len(chat.history) // 2,
+                      "| Output budget:", chat.limit)
+                if chat.last_result:
+                    print(format_metrics(chat.last_result))
+                continue
+            if request == "/reset":
+                chat.reset()
+                print("Conversation cleared.")
+                continue
+            if request.startswith("/tokens "):
+                try:
+                    chat.set_limit(int(request.split()[1]))
+                    print("Output budget:", chat.limit)
+                except ValueError:
+                    print("Use /tokens N with N between 1 and 1024.")
                 continue
             if request.startswith("/"):
-                print("Preview commands: /status, /exit")
+                print("Commands: /status, /reset, /tokens N, /exit")
                 continue
             try:
-                answer = client.generate([
-                    {"role": "system", "content": "You are a precise coding assistant."},
-                    {"role": "user", "content": request}],
-                    on_delta=lambda text: print(text, end="", flush=True))
-                print()
-                print("Stop:", safe_text(answer.get("stop", "unknown")))
+                print("Plex > ", end="", flush=True)
+                answer = chat.ask(request, lambda text: print(text, end="", flush=True))
+                print("\n" + format_metrics(answer))
+            except RequestError as exc:
+                print("\nRequest rejected:", safe_text(exc))
             except KeyboardInterrupt:
                 print("\nGeneration interrupted.")
                 if client.closed.is_set():
                     break
-    finally:
-        client.close()
 
 
 if __name__ == "__main__":
