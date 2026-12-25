@@ -1,9 +1,10 @@
 """Frozen, public Plex 7B development inputs and experiment 001 identities."""
+import ast
 import hashlib
 import json
 from pathlib import Path
 
-from plex_p7_benchmark import ROOT
+from plex_p7_benchmark import DATA, ROOT
 
 DEVELOPMENT = ROOT / "benchmarks/p7/development-001.json"
 DEVELOPMENT_SHA = "a945568ec52d704ba69f0b939344b748f283f1014f89bef59daf00277a3187da"
@@ -55,3 +56,40 @@ def check_checkpoint(adapter, identity):
     state = decode((adapter.parent / "state.json").read_bytes())
     if state["identity"]["dataset_sha256"] != TRAINING_SHA:
         raise ValueError("Unexpected experiment 001 training data")
+
+
+def normalized_prompt(prompt):
+    return " ".join(prompt.casefold().split())
+
+
+def source_keys(answer):
+    """Compare Python syntax, including individual source files inside JSON."""
+    if isinstance(answer, str):
+        try:
+            obj = decode(answer)
+        except ValueError:
+            obj = None
+        if isinstance(obj, dict):
+            answer = obj
+    sources = answer.values() if isinstance(answer, dict) else (answer,)
+    for source in sources:
+        if not isinstance(source, str):
+            continue
+        try:
+            yield ast.dump(ast.parse(source.strip()), include_attributes=False)
+        except (SyntaxError, ValueError, RecursionError):
+            continue
+
+
+def reject_evaluation_overlap(rows):
+    """A deterministic guard against copying, not a semantic independence test."""
+    protected = decode(checked_bytes(DATA, PILOT_SHA)) + decode(
+        checked_bytes(DEVELOPMENT, DEVELOPMENT_SHA))
+    prompts = {normalized_prompt(case["prompt"]) for case in protected}
+    answers = {key for case in protected
+               for key in source_keys(case.get("reference", case["expected"]))}
+    for row in rows:
+        if normalized_prompt(row["prompt"]) in prompts:
+            raise ValueError("Evaluation prompt overlap: " + row["id"])
+        if not answers.isdisjoint(source_keys(row["answer"])):
+            raise ValueError("Evaluation source overlap: " + row["id"])

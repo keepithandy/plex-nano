@@ -35,6 +35,20 @@ The filter denied the trusted process, thread, network and file probes on this h
 This is bounded experimental evaluation, with no independent security audit.
 The scoring step must retain unsupported results and infrastructure errors separately.
 
+### Data separation and PowerShell verification
+
+The Windows entry point `scripts/Invoke-Plex7BEvaluation.ps1` passed 62 local tests
+and reproduced the eight-case pilot scores from a saved raw report. Its default mode
+checks data and runs tests only. The trainer checks both splits for normalized prompt
+matches and Python syntax matches with public reference sources, including individual
+files inside JSON answers. It hashes the same bytes it validates. The historical
+20/4 run and the seed 8/2 both passed the data-only check with no model imports.
+Paraphrases and semantically equivalent rewrites still require review.
+
+GitHub's Ubuntu 24.04 job could not initialize the sandbox. The Ubuntu 26.04 job
+at `f9bb4fe` passed the same isolation tests with a separate startup diagnostic.
+No runner security settings were relaxed.
+
 ## Mission and boundaries
 Build one specialized local coding model, using an existing open-weight foundation and adapter training rather than restarting scratch pretraining. Preserve the original 27.6M and 600.4M research, checkpoints, legacy CLI and master roadmap. Qwen2.5-Coder-7B-Instruct is the working experimental foundation, not a proven winner of the candidate comparison. Owner has requested restarting training; experimental adaptation is authorized, production promotion and merge are not. Keep this PR draft on its existing branch. No automatic repository discovery, code execution from chat, file overwrites or training on benchmark answers.
 

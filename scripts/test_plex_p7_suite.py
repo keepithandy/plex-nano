@@ -1,6 +1,9 @@
 """No GPU or execution of candidate code required."""
 import ast
 from collections import Counter
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +13,7 @@ from plex_p7_benchmark import DATA
 from plex_p7_compare import STEPS
 from plex_p7_suite import (DEVELOPMENT, DEVELOPMENT_SHA, PILOT_SHA, ROOT, TRAINING_SHA,
                            WEIGHTS, check_checkpoint, checked_bytes, decode)
+from plex_p7_train import validated_rows
 
 
 class SuiteTests(unittest.TestCase):
@@ -64,6 +68,33 @@ class SuiteTests(unittest.TestCase):
                 decode(raw)
         with self.assertRaises(ValueError):
             checked_bytes(DATA, DEVELOPMENT_SHA)
+
+    def test_training_guard_checks_both_splits_and_individual_json_files(self):
+        training = decode((ROOT / "training/p7/expanded-001.json").read_bytes())
+        for split in ("train", "dev"):
+            index = next(i for i, r in enumerate(training) if r["split"] == split)
+            for field, value in (
+                    ("prompt", "  " + self.cases[0]["prompt"].upper().replace(" ", "\n")),
+                    ("prompt", decode(DATA.read_bytes())[0]["prompt"]),
+                    ("answer", self.cases[0]["reference"]),
+                    ("answer", 'def fee(total): return total+12 # alternate spacing'),
+                    ("answer", json.dumps({"other.py": "def valid(n): return n<=9"}))):
+                rows = training.copy()
+                rows[index] = dict(rows[index], **{field: value})
+                with self.subTest(field=field, split=split), self.assertRaisesRegex(ValueError, "overlap"):
+                    validated_rows(json.dumps(rows))
+
+    def test_preflight_runs_without_ml_packages_and_has_no_output_directory(self):
+        with tempfile.TemporaryDirectory() as cwd:
+            cmd = [sys.executable, "-B", "-S", str(ROOT / "scripts/plex_p7_train.py"),
+                   "--check-data", "--dataset", str(ROOT / "training/p7/expanded-001.json")]
+            receipt = decode(subprocess.check_output(cmd, cwd=cwd))
+            self.assertEqual(receipt["dataset_sha256"], TRAINING_SHA)
+            self.assertEqual((receipt["train"], receipt["dev"]), (20, 4))
+            self.assertFalse(receipt["training_performed"])
+            conflict = subprocess.run(cmd + ["--output", "run"], cwd=cwd, capture_output=True)
+            self.assertNotEqual(conflict.returncode, 0)
+            self.assertEqual(list(Path(cwd).iterdir()), [])
 
     def test_pinned_checkpoint_rejects_substitutions(self):
         with tempfile.TemporaryDirectory() as tmp:
