@@ -604,8 +604,51 @@ def main():
             print(view.ink("Plex: ", "removed") + str(exc))
 
 
+def p7_dashboard():
+    """Explicit preview mode; legacy editor remains unchanged."""
+    from plex_p7_client import Client, safe_text
+    print("PLEX 7B | Qwen development foundation | backend preview")
+    print("Loading local model; /exit quits, /status checks worker.")
+    client = Client()
+    try:
+        print("Ready:", safe_text(client.identity))
+        while True:
+            request = input("plex7> ").strip()
+            if not request:
+                continue
+            if request in {"/exit", "/quit"}:
+                break
+            if request == "/status":
+                print(safe_text(client.request("health")))
+                continue
+            if request.startswith("/"):
+                print("Preview commands: /status, /exit")
+                continue
+            try:
+                answer = client.generate([
+                    {"role": "system", "content": "You are a precise coding assistant."},
+                    {"role": "user", "content": request}],
+                    on_delta=lambda text: print(text, end="", flush=True))
+                print()
+                print("Stop:", safe_text(answer.get("stop", "unknown")))
+            except KeyboardInterrupt:
+                print("\nGeneration interrupted.")
+                if client.closed.is_set():
+                    break
+    finally:
+        client.close()
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--infer"]:
+    if sys.argv[1:] == ["--p7"]:
+        try:
+            p7_dashboard()
+        except (EOFError, KeyboardInterrupt):
+            print()
+        except (RuntimeError, OSError, ImportError, ValueError) as exc:
+            print("Plex 7B:", str(exc), file=sys.stderr)
+            sys.exit(1)
+    elif sys.argv[1:] == ["--infer"]:
         print(json.dumps(generate(*json.load(sys.stdin))))
     elif sys.argv[1:] == ["--compare-copy-prompts"]:
         if sys.platform == "win32":
