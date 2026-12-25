@@ -341,21 +341,21 @@ class ConsoleView:
         dots = "…" if self.graphics else "..."
         return dots + value[-max(1, limit - len(dots)):]
 
-    def dashboard(self):
+    def dashboard(self, model_label="600M  /  M11 step 200", model_state="Loads on request"):
         width = min(76, shutil.get_terminal_size().columns - 2)
         bar = "─" if self.graphics else "-"
         print()
         if self.graphics and width >= 56:
-            side = ("", "PLEX LOCAL", "Coding console", "600M  /  M11 step 200", "")
+            side = ("", "PLEX LOCAL", "Coding console", model_label, "")
             for row, tone, detail in zip(self.logo, ("ice", "cyan", "blue", "blue", "violet"), side):
                 print("  " + self.ink(row, tone) + "    " +
                       self.ink(detail, "ice" if detail == "PLEX LOCAL" else "muted"))
         else:
             print("  " + self.ink("PLEX LOCAL", "cyan"))
-            print("  " + self.ink("600M  /  M11 step 200", "muted"))
+            print("  " + self.ink(model_label, "muted"))
         print("  " + self.ink(bar * max(1, width - 1), "rule"))
         print("  " + self.ink("Folder   ", "muted") + self.fit(Path.cwd(), max(6, width - 10)))
-        print("  " + self.ink("Model    ", "muted") + "Loads on request")
+        print("  " + self.ink("Model    ", "muted") + model_state)
         print()
         shortcuts = (('/open "file.js"', "Open file"), ("/paste", "Paste code"), ("/help", "Commands"))
         if width >= 62:
@@ -610,10 +610,8 @@ def p7_dashboard():
     from plex_p7_chat import Conversation, format_metrics
     from plex_p7_workspace import Workspace
     workspace = Workspace()
-    print("=" * 56)
-    print("PLEX 7B  |  LOCAL CODING ASSISTANT")
-    print("Development foundation | NF4 | 4096-token context")
-    print("=" * 56)
+    view = ConsoleView(terminal_supports_ansi())
+    view.dashboard("7B  /  Qwen foundation", "Persistent NF4 / 4096 context")
     print("Loading local model...")
     with Client() as client:
         chat = Conversation(client)
@@ -621,7 +619,7 @@ def p7_dashboard():
         print("Revision:", safe_text(client.identity.get("revision", "unknown")))
         print("/status /reset /tokens N /exit | /open /paste /show /edit /accept /reject /undo /save-as")
         while True:
-            request = input("\nYou > ").strip()
+            request = input(view.prompt("workspace", workspace.source, workspace.original, workspace.pending)).strip()
             if not request:
                 continue
             if request in {"/exit", "/quit"}:
@@ -685,6 +683,11 @@ def p7_dashboard():
                     print("Workspace operation interrupted.")
                     if client.closed.is_set():
                         break
+                continue
+            if request == "/clear":
+                if view.color:
+                    print("\033[2J\033[H", end="")
+                view.dashboard("7B  /  Qwen foundation", "Persistent NF4 / 4096 context")
                 continue
             if request.startswith("/"):
                 print("Commands: /status /reset /tokens N /exit /open /paste /show /edit /accept /reject /undo /save-as")
