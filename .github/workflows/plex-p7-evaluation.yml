@@ -33,16 +33,22 @@ jobs:
           test_plex_p7_judge.JudgePolicyTests
           test_plex_p7_functional.ProtocolTests
   isolated-references:
-    runs-on: ubuntu-24.04
+    # Match the verified Ubuntu WSL runtime for the offline judge.
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - name: Install the trusted fixture runtime
-        run: sudo apt-get install -y bubblewrap libseccomp2
+        run: |
+          sudo apt-get install -y bubblewrap libseccomp2
+          bwrap --version
+          /usr/bin/python3 --version
+          bwrap --unshare-all --die-with-parent --new-session --cap-drop ALL --clearenv \
+            --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 -- /usr/bin/true
       - name: Check isolation and authored reference functions
         working-directory: scripts
         run: >
-          /usr/bin/python3 -B -m unittest -v
+          /usr/bin/python3 -B -m unittest -f -v
           test_plex_p7_sandbox.SandboxRuntimeTests
           test_plex_p7_judge.IsolatedJudgeTests
           test_plex_p7_functional.FunctionalRuntimeTests
