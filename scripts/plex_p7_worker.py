@@ -36,6 +36,21 @@ def validate_adapter(checkpoint):
         raise ValueError("Missing adapter safetensors")
     if (adapter / "adapter_model.bin").exists():
         raise ValueError("Pickle adapter weights are not supported")
+    from safetensors import safe_open
+    # Decode only local safetensors; reject empty or unexpected tensor sets.
+    with safe_open(str(weights), framework="pt", device="cpu") as tensors:
+        keys = set(tensors.keys())
+        if not keys or any(not key.endswith((".lora_A.weight", ".lora_B.weight"))
+                           for key in keys):
+            raise ValueError("Unexpected adapter tensor names")
+        for key in keys:
+            partner = (key.replace(".lora_A.weight", ".lora_B.weight")
+                       if key.endswith(".lora_A.weight") else
+                       key.replace(".lora_B.weight", ".lora_A.weight"))
+            shape = tensors.get_slice(key).get_shape()
+            if (partner not in keys or len(shape) != 2 or min(shape) <= 0
+                    or shape[0 if key.endswith(".lora_A.weight") else 1] != config["r"]):
+                raise ValueError("Invalid LoRA tensor pair or rank")
     with weights.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     return adapter, {"step": step, "revision": REVISION, "sha256": digest,
