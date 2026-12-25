@@ -1,5 +1,7 @@
 """Pilot benchmark: collect raw responses; never execute generated code."""
 import argparse
+import ast
+import re
 import hashlib
 import json
 import subprocess
@@ -22,6 +24,40 @@ def score(case, result):
             return "fail"
     return "pending_functional_review"
 
+
+def refined_score(case, result):
+    """Separate formatting and structural equivalence; never execute code."""
+    if result.get("stop") != "eos":
+        return {"format": "incomplete", "structural": "incomplete"}
+    raw = result["text"].strip()
+    match = re.fullmatch(r"\x60{3}(?:python|json)?\s*\n(.*?)\n\x60{3}", raw, re.S)
+    answer = match.group(1) if match else raw
+    def tree(source):
+        return ast.dump(ast.parse(source), include_attributes=False)
+    def unique(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError("duplicate key")
+            obj[key] = value
+        return obj
+    try:
+        if case["entry"] == "json":
+            actual = json.loads(answer, object_pairs_hook=unique)
+            expected = case["expected"]
+            equivalent = isinstance(actual, dict) and actual.keys() == expected.keys() and all(
+                isinstance(actual[k], str) and tree(actual[k]) == tree(expected[k]) for k in expected)
+        elif case["entry"] == "exact":
+            equivalent = tree(answer) == tree(case["expected"])
+        else:
+            tree(answer)
+            equivalent = None
+        return {"format": "fail" if match else "pass",
+                "structural": "pending_functional_review" if equivalent is None else ("pass" if equivalent else "fail")}
+    except (ValueError, SyntaxError, TypeError, RecursionError):
+        return {"format": "fail", "structural": "fail"}
+
+
 def run(client, cases):
     for case in cases:
         instruction = "Return only complete Python source, without Markdown or explanation."
@@ -32,7 +68,7 @@ def run(client, cases):
             {"role": "user", "content": case["prompt"]},
         ], max_new_tokens=1024)
         yield {"id": case["id"], "category": case["category"],
-               "score": score(case, result), "result": result}
+               "score": score(case, result), "refined": refined_score(case, result), "result": result}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -53,7 +89,7 @@ def main():
             for row in run(client, cases):
                 write(row)
                 counts[row["score"]] = counts.get(row["score"], 0) + 1
-                print(row["id"], row["score"], flush=True)
+                print(row["id"], row["score"], row["refined"], flush=True)
             write({"type": "summary", "counts": counts, "total": len(cases)})
             print(counts)
 
