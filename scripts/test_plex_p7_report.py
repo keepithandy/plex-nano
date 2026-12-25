@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from plex_p7_report import (CANDIDATES, CONFIG_SHA, DATA, MODEL, PILOT_SHA, REVISION,
                              TRAINING_SHA, WEIGHTS, main, score_report, verify)
+from plex_p7_review import render
 
 
 def records():
@@ -102,3 +103,23 @@ class ReportTests(unittest.TestCase):
                     patch("sys.stderr"), self.assertRaises(SystemExit):
                 main()
             self.assertEqual(path.read_text(), "preserve")
+
+    @patch("plex_p7_report.behavior", return_value="pass")
+    @patch("plex_p7_report.assess")
+    def test_private_html_escapes_answers_and_binds_raw_report(self, assess, _):
+        self.rows[2]["result"]["text"] = "</pre><script>not_source()</script>"
+        assess.return_value = dict(functional="unsupported", format=False,
+                                   exact=None, structural=None)
+        original = raw(self.rows)
+        with patch("builtins.print"):
+            scores = score_report(original, "test")
+        review = render(original, scores)
+        self.assertEqual(review.count("<details "), 8)
+        self.assertEqual(review.count("<article>"), 48)
+        self.assertIn("&lt;script&gt;", review)
+        self.assertNotIn("<script>", review)
+        self.assertNotIn('id="filter"', review)
+        self.assertIn("default-src 'none'", review)
+        self.rows[2]["result"]["text"] = "different"
+        with self.assertRaisesRegex(ValueError, "Different raw report"):
+            render(raw(self.rows), scores)

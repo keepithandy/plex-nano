@@ -63,6 +63,26 @@ Compare functional passes, exact source, file-set errors, raw format and duratio
 the original 20-case slice. Never pool these 120 responses with the first 600.
 Keep this variant opt-in regardless of the result. No training or default changes.
 
+### PR #240 · local results and next step
+
+The PowerShell command completed all 120 follow-up responses at `547f3cb`. The six
+functional scores on 20 tasks were 16, 12, 8, 8, 8 and 8. The base gained three
+without losing a previous pass. Its exact-source score remained 2/20. See
+[the measured results](../benchmarks/p7/development-001-results.md) for both runs,
+timings, failure examples and raw report digests. The final local PowerShell check
+passed 65 tests. The existing protocol, chat and workspace smoke scripts passed
+5, 8 and 8 tests respectively. The read-only HTML reviewer binds responses to the
+raw digest and presents model answers as escaped text.
+
+**Next action** is an independent review of cases and a fresh file-boundary test
+before new data or training. Keep the existing checkpoints, default base and
+sealed holdout unchanged. Use the [current PowerShell guide](PLEX-P7-EVALUATION.md)
+instead of the historical #239 commands below.
+
+---
+
+# Historical notes from PR #239
+
 ## Mission and boundaries
 Build one specialized local coding model, using an existing open-weight foundation and adapter training rather than restarting scratch pretraining. Preserve the original 27.6M and 600.4M research, checkpoints, legacy CLI and master roadmap. Qwen2.5-Coder-7B-Instruct is the working experimental foundation, not a proven winner of the candidate comparison. Owner has requested restarting training; experimental adaptation is authorized, production promotion and merge are not. Keep this PR draft on its existing branch. No automatic repository discovery, code execution from chat, file overwrites or training on benchmark answers.
 
