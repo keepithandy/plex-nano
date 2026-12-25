@@ -51,7 +51,15 @@ class Workspace:
         ], max_new_tokens=limit)
         if result.get("stop") != "eos":
             raise ValueError("Incomplete generation; proposal rejected")
-        obj = json.loads(result["text"])
+        def unique_keys(pairs):
+            obj = {}
+            for key, value in pairs:
+                if key in obj:
+                    raise ValueError("Duplicate proposal key")
+                obj[key] = value
+            return obj
+
+        obj = json.loads(result["text"], object_pairs_hook=unique_keys)
         if not isinstance(obj, dict) or set(obj) != {"source"} or not isinstance(obj["source"], str):
             raise ValueError("Malformed proposal")
         revised = obj["source"]
@@ -59,9 +67,13 @@ class Workspace:
             raise ValueError("Invalid proposed source")
         if "\r\n" in self.source and "\n" not in self.source.replace("\r\n", ""):
             revised = revised.replace("\r\n", "\n").replace("\n", "\r\n")
+        if len(revised.encode("utf-8")) > MAX_BYTES:
+            raise ValueError("Normalized source exceeds workspace size limit")
         self.pending = (base, revised)
-        return "".join(difflib.unified_diff(self.source.splitlines(keepends=True),
-            revised.splitlines(keepends=True), fromfile="current", tofile="proposed"))
+        lines = difflib.unified_diff(self.source.splitlines(keepends=True),
+            revised.splitlines(keepends=True), fromfile="current", tofile="proposed")
+        return "".join(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
+                       for line in lines)
 
     def accept(self):
         if self.pending is None or self.source is None:
