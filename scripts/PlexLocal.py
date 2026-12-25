@@ -617,7 +617,7 @@ def p7_dashboard():
         chat = Conversation(client)
         print("Model:", safe_text(client.identity.get("model", "unknown")))
         print("Revision:", safe_text(client.identity.get("revision", "unknown")))
-        print("/status /reset /tokens N /exit | /open /paste /show /edit /accept /reject /undo /save-as")
+        print("/status /gpu /model /research /help /reset /tokens N /exit | /open /paste /show /edit /accept /reject /undo /save-as")
         while True:
             request = input(view.prompt("workspace", workspace.source, workspace.original, workspace.pending)).strip()
             if not request:
@@ -626,6 +626,29 @@ def p7_dashboard():
                 if workspace.dirty and input("Discard unsaved edits? [y/N] ").lower() != "y":
                     continue
                 break
+            if request == "/gpu":
+                try:
+                    info = client.request("diagnostics")
+                    for key, value in info.items():
+                        if key.endswith("_bytes"):
+                            value = f"{value / 1024**3:.2f} GiB"
+                        print(f"{key}: {safe_text(value)}")
+                except RequestError as exc:
+                    print(safe_text(exc))
+                continue
+            if request == "/model":
+                print("Active provisional foundation:", safe_text(client.identity))
+                print("Candidate switching and training remain disabled pending benchmark approval.")
+                continue
+            if request == "/research":
+                print("Foundation benchmark results: pending; no final model selected.")
+                print("Research: docs/PLEX-P7-01-FOUNDATION-RESEARCH.md")
+                print("Legacy research: PLEX-MASTER-ROADMAP.md; plex --legacy")
+                continue
+            if request == "/help":
+                print("/status /gpu /model /research /reset /tokens N /clear /exit")
+                print("/open /paste /show /edit /accept /reject /undo /save-as")
+                continue
             if request == "/status":
                 print(safe_text(client.request("health")))
                 print("Retained turns:", len(chat.history) // 2,
@@ -690,7 +713,7 @@ def p7_dashboard():
                 view.dashboard("7B  /  Qwen foundation", "Persistent NF4 / 4096 context")
                 continue
             if request.startswith("/"):
-                print("Commands: /status /reset /tokens N /exit /open /paste /show /edit /accept /reject /undo /save-as")
+                print("Commands: /status /gpu /model /research /help /reset /tokens N /exit /open /paste /show /edit /accept /reject /undo /save-as")
                 continue
             try:
                 print("Plex > ", end="", flush=True)
