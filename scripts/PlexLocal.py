@@ -608,6 +608,8 @@ def p7_dashboard():
     """Opt-in conversational mode; history stays in memory."""
     from plex_p7_client import Client, RequestError, safe_text
     from plex_p7_chat import Conversation, format_metrics
+    from plex_p7_workspace import Workspace
+    workspace = Workspace()
     print("=" * 56)
     print("PLEX 7B  |  LOCAL CODING ASSISTANT")
     print("Development foundation | NF4 | 4096-token context")
@@ -617,12 +619,14 @@ def p7_dashboard():
         chat = Conversation(client)
         print("Model:", safe_text(client.identity.get("model", "unknown")))
         print("Revision:", safe_text(client.identity.get("revision", "unknown")))
-        print("/status  /reset  /tokens N  /exit")
+        print("/status /reset /tokens N /exit | /open /paste /show /edit /accept /reject /undo /save-as")
         while True:
             request = input("\nYou > ").strip()
             if not request:
                 continue
             if request in {"/exit", "/quit"}:
+                if workspace.dirty and input("Discard unsaved edits? [y/N] ").lower() != "y":
+                    continue
                 break
             if request == "/status":
                 print(safe_text(client.request("health")))
@@ -642,8 +646,48 @@ def p7_dashboard():
                 except ValueError:
                     print("Use /tokens N with N between 1 and 1024.")
                 continue
+            command, _, argument = request.partition(" ")
+            if command in {"/open", "/paste", "/show", "/edit", "/accept", "/reject", "/undo", "/save-as"}:
+                try:
+                    if command == "/open":
+                        workspace.open(argument)
+                        print("Source loaded.")
+                    elif command == "/paste":
+                        print("Paste source; finish with a line containing only /end")
+                        lines = []
+                        while True:
+                            line = input()
+                            if line == "/end":
+                                break
+                            lines.append(line)
+                        workspace.load("\n".join(lines) + "\n")
+                    elif command == "/show":
+                        print(safe_text(workspace.source or ""))
+                    elif command == "/edit":
+                        if not argument:
+                            raise ValueError("Provide an edit instruction")
+                        diff = workspace.propose(client, argument)
+                        print(safe_text(diff) or "No changes proposed.")
+                        print("Review with /accept or /reject. Nothing written.")
+                    elif command == "/accept":
+                        workspace.accept()
+                        print("Accepted into buffer only.")
+                    elif command == "/reject":
+                        workspace.reject()
+                    elif command == "/undo":
+                        workspace.undo()
+                    elif command == "/save-as":
+                        workspace.save_as(argument)
+                        print("Saved new file.")
+                except (ValueError, OSError, RequestError) as exc:
+                    print("Workspace:", safe_text(exc))
+                except KeyboardInterrupt:
+                    print("Workspace operation interrupted.")
+                    if client.closed.is_set():
+                        break
+                continue
             if request.startswith("/"):
-                print("Commands: /status, /reset, /tokens N, /exit")
+                print("Commands: /status /reset /tokens N /exit /open /paste /show /edit /accept /reject /undo /save-as")
                 continue
             try:
                 print("Plex > ", end="", flush=True)
