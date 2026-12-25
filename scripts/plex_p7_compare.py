@@ -43,25 +43,42 @@ class ResidentComparison:
             threading.Event(), lambda _: None)
 
 
-def compare(client, cases, checkpoints, write):
+def compare(client, cases, checkpoints, write, identities):
     for step, checkpoint in [(None, None), *checkpoints]:
         if checkpoint is not None:
             client.select(checkpoint, step)
         label = "base" if step is None else f"checkpoint-{step:04d}"
         identity = client.engine.adapter
+        if identity != (None if step is None else identities[step]):
+            raise RuntimeError("Candidate identity differs from preflight")
         write({"type": "candidate", "candidate": label, "adapter": identity,
                "diagnostics": client.engine.diagnostics()})
         counts = {}
+        incomplete = 0
+        json_valid = 0
+        json_total = 0
+        by_id = {case["id"]: case for case in cases}
         for row in run(client, cases):
             result = row["result"]
             if (result.get("adapter") != identity or result.get("model") != MODEL
                     or result.get("revision") != REVISION):
                 raise RuntimeError("Generation identity mismatch")
+            incomplete += result["stop"] != "eos"
+            validity = None
+            if by_id[row["id"]]["entry"] == "json":
+                json_total += 1
+                try:
+                    json.loads(result["text"], parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+                    validity = True
+                except ValueError:
+                    validity = False
+                json_valid += validity
             counts[row["score"]] = counts.get(row["score"], 0) + 1
             write({"type": "response", "candidate": label, **row,
-                   "functional": "pending_functional_evaluator"})
+                   "json_valid": validity, "functional": "pending_functional_evaluator"})
         write({"type": "candidate_summary", "candidate": label,
-               "counts": counts, "total": len(cases)})
+               "counts": counts, "total": len(cases), "incomplete": incomplete,
+               "json_valid": json_valid, "json_total": json_total})
     write({"type": "complete", "candidates": 1 + len(checkpoints),
            "responses": len(cases) * (1 + len(checkpoints))})
 
@@ -99,7 +116,7 @@ def main():
                "checkpoints": identities, "context_limit": 4096,
                "output_limit": 1024, "decoding": "greedy",
                "case_ids": ids, "functional": "pending"})
-        compare(ResidentComparison(Engine()), cases, checkpoints, write)
+        compare(ResidentComparison(Engine()), cases, checkpoints, write, {i["step"]: i for i in identities})
 
 
 if __name__ == "__main__":
