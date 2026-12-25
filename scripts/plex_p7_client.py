@@ -32,6 +32,10 @@ class WorkerError(RuntimeError):
     pass
 
 
+class RequestError(WorkerError):
+    """A terminal worker rejection, not a broken transport."""
+
+
 class Client:
     """One foreground request at a time; owns only its child process."""
     def __init__(self, command=None, startup_timeout=180):
@@ -121,7 +125,7 @@ class Client:
                 elif kind_ == "started":
                     continue
                 elif kind_ == "error":
-                    raise WorkerError(safe_text(event["payload"]))
+                    raise RequestError(safe_text(event["payload"]))
                 elif kind_ in {"result", "cancelled"}:
                     return event["payload"]
                 else:
@@ -142,6 +146,8 @@ class Client:
                     self.abort()
             else:
                 self.abort()
+            raise
+        except RequestError:
             raise
         except (WorkerError, OSError, ValueError, KeyError):
             self.abort()
