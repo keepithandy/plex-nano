@@ -1,5 +1,26 @@
 # Plex 7B — execution ledger and continuation contract
 
+## Continuation after #239 · December 25
+
+The research branch below was merged in #239. Its operating notes and commands are historical.
+The current comparison uses the base and the five predeclared checkpoints (10, 30, 50, 90, 100).
+The training report, ten local checkpoint directories and those five weight digests were
+checked in Ubuntu. All 15 original sandbox tests passed on master `14a0ea9`.
+The existing pilot CLI completed 48 responses with EOS on every response. No optimizer ran.
+
+The new public development set `benchmarks/p7/development-001.json` contains 25 generation,
+30 bug-fix, 25 exact-edit and 20 multi-file tasks. The prompts, references and edge cases
+were authored for this comparison after training. Only the prompts go into generation.
+The public cases are for diagnosis. Independent review, semantic overlap review and any
+release decision remain open. Keep these cases out of training. The final holdout stays closed.
+
+- Frozen SHA-256 `a945568ec52d704ba69f0b939344b748f283f1014f89bef59daf00277a3187da`
+- The five recorded adapters shared the same local config bytes, SHA-256
+  `aae627a7a60cfc4f66ff4432082fdd833dabb6e9243ecf7a608918498299286f`.
+  The new `--experiment-001` option checks those bytes, adapter weights and training data identity.
+- The four suite tests and four comparison tests passed locally before generation.
+  They check exact overlap and structure. Functional assertions are a separate step.
+
 ## Mission and boundaries
 Build one specialized local coding model, using an existing open-weight foundation and adapter training rather than restarting scratch pretraining. Preserve the original 27.6M and 600.4M research, checkpoints, legacy CLI and master roadmap. Qwen2.5-Coder-7B-Instruct is the working experimental foundation, not a proven winner of the candidate comparison. Owner has requested restarting training; experimental adaptation is authorized, production promotion and merge are not. Keep this PR draft on its existing branch. No automatic repository discovery, code execution from chat, file overwrites or training on benchmark answers.
 

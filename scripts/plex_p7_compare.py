@@ -2,19 +2,23 @@
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import threading
 from pathlib import Path
 
 from plex_p7_benchmark import DATA, ROOT, run
+from plex_p7_suite import (CONFIG_SHA, DEVELOPMENT_SHA, PILOT_SHA, TRAINING_SHA,
+                           check_checkpoint, decode)
 from plex_p7_worker import Engine, MODEL, REVISION, validate_adapter
 
 STEPS = (10, 30, 50, 90, 100)
 
 
 class ResidentComparison:
-    def __init__(self, engine):
+    def __init__(self, engine, *, experiment_001=False):
         self.engine = engine
+        self.experiment_001 = experiment_001
         self.base = engine.model
         if engine.adapter is not None:
             raise ValueError("Comparison must start with the base model")
@@ -24,6 +28,8 @@ class ResidentComparison:
         path, identity = validate_adapter(checkpoint)
         if identity["step"] != expected_step:
             raise ValueError("Checkpoint step mismatch")
+        if self.experiment_001:
+            check_checkpoint(path, identity)
         if self.engine.adapter is not None:
             # Unload without merging: retain the original quantized weights.
             self.engine.model = self.engine.model.unload()
@@ -87,10 +93,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint-root", required=True, type=Path)
     parser.add_argument("--dataset", type=Path, default=DATA)
+    parser.add_argument("--experiment-001", action="store_true",
+                        help="Require the recorded QLoRA run and a frozen P7 suite")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["TRANSFORMERS_OFFLINE"] = "1"
     raw = args.dataset.read_bytes()
-    cases = json.loads(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+    if args.experiment_001 and digest not in (DEVELOPMENT_SHA, PILOT_SHA):
+        parser.error("Unknown experiment 001 evaluation dataset")
+    cases = decode(raw)
     if not isinstance(cases, list) or not cases:
         raise ValueError("Expected nonempty case list")
     ids = [case["id"] for case in cases]
@@ -100,9 +113,11 @@ def main():
                    for step in STEPS]
     identities = []
     for step, path in checkpoints:
-        _, identity = validate_adapter(path)
+        adapter, identity = validate_adapter(path)
         if identity["step"] != step:
             raise ValueError("Checkpoint step mismatch")
+        if args.experiment_001:
+            check_checkpoint(adapter, identity)
         identities.append(identity)
     revision = subprocess.check_output(
         ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
@@ -110,13 +125,18 @@ def main():
         def write(record):
             out.write(json.dumps(record, ensure_ascii=True) + "\n")
             out.flush()
+            if record["type"] in {"candidate_summary", "complete"}:
+                print(record, flush=True)
         write({"type": "metadata", "revision": revision,
-               "dataset_sha256": hashlib.sha256(raw).hexdigest(),
+               "dataset_sha256": digest,
+               "training_sha256": TRAINING_SHA if args.experiment_001 else None,
+               "adapter_config_sha256": CONFIG_SHA if args.experiment_001 else None,
                "model": MODEL, "base_revision": REVISION,
                "checkpoints": identities, "context_limit": 4096,
                "output_limit": 1024, "decoding": "greedy",
                "case_ids": ids, "functional": "pending"})
-        compare(ResidentComparison(Engine()), cases, checkpoints, write, {i["step"]: i for i in identities})
+        compare(ResidentComparison(Engine(), experiment_001=args.experiment_001),
+                cases, checkpoints, write, {i["step"]: i for i in identities})
 
 
 if __name__ == "__main__":
