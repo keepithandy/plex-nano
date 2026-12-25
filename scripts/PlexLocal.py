@@ -716,8 +716,11 @@ if __name__ == "__main__":
         if sys.platform == "win32":
             sys.exit(subprocess.run(wsl_command("--compare-copy-prompts")).returncode)
         compare_copy_prompts()
-    else:
+    elif sys.argv[1:] in ([], ["--legacy"]):
         try:
             main()
         except (EOFError, KeyboardInterrupt):
             print()
+    else:
+        print("Usage: PlexLocal.py [--p7 | --legacy]", file=sys.stderr)
+        sys.exit(2)
