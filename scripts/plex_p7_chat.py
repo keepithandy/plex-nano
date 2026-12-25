@@ -47,6 +47,7 @@ def format_metrics(result):
         ("first_token_seconds", "First token", 1, "s"),
         ("elapsed_seconds", "Elapsed", 1, "s"),
         ("peak_allocated_bytes", "Peak VRAM", 1024**3, "GiB"),
+        ("peak_reserved_bytes", "Peak reserved", 1024**3, "GiB"),
     ]:
         value = result.get(key)
         if isinstance(value, (int, float)):
