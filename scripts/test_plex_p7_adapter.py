@@ -1,5 +1,6 @@
 """CPU-only checkpoint metadata and launch argument regression tests."""
 import hashlib
+import struct
 import json
 import tempfile
 import unittest
@@ -22,8 +23,20 @@ class AdapterTests(unittest.TestCase):
         self.config = {"base_model_name_or_path": MODEL, "revision": None,
                        "peft_type": "LORA", "task_type": "CAUSAL_LM", "r": 16}
         self.weights = self.adapter / "adapter_model.safetensors"
-        # Metadata-only fixture; PEFT tensor decoding requires a separate test.
-        self.weights.write_bytes(b"fixture")
+        self.write_weights()
+        self.write_metadata()
+
+    def write_weights(self, rank=16, paired=True):
+        header = {"base.layer.q_proj.lora_A.weight":
+                  {"dtype": "F32", "shape": [rank, 2], "data_offsets": [0, rank * 8]}}
+        if paired:
+            header["base.layer.q_proj.lora_B.weight"] = {
+                "dtype": "F32", "shape": [2, rank],
+                "data_offsets": [rank * 8, rank * 16]}
+        raw = json.dumps(header).encode()
+        raw += b" " * (-len(raw) % 8)
+        self.weights.write_bytes(struct.pack("<Q", len(raw)) + raw +
+                                 bytes(rank * (16 if paired else 8)))
         self.write_metadata()
 
     def write_metadata(self):
@@ -35,7 +48,7 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(path, self.adapter.resolve())
         self.assertEqual(identity["step"], 10)
         self.assertEqual(identity["revision"], REVISION)
-        self.assertEqual(identity["sha256"], hashlib.sha256(b"fixture").hexdigest())
+        self.assertEqual(identity["sha256"], hashlib.sha256(self.weights.read_bytes()).hexdigest())
 
     def test_wrong_revision(self):
         self.state["identity"]["revision"] = "wrong"
@@ -82,6 +95,22 @@ class AdapterTests(unittest.TestCase):
 
     def test_invalid_json(self):
         (self.root / "state.json").write_text("{")
+        with self.assertRaises(ValueError):
+            validate_adapter(self.root)
+
+    def test_corrupt_tensor_file(self):
+        from safetensors import SafetensorError
+        self.weights.write_bytes(b"invalid")
+        with self.assertRaises(SafetensorError):
+            validate_adapter(self.root)
+
+    def test_unpaired_tensor(self):
+        self.write_weights(paired=False)
+        with self.assertRaises(ValueError):
+            validate_adapter(self.root)
+
+    def test_tensor_rank_mismatch(self):
+        self.write_weights(rank=8)
         with self.assertRaises(ValueError):
             validate_adapter(self.root)
 
