@@ -12,6 +12,7 @@ MAX_FRAME = 1024 * 1024
 
 class Engine:
     def __init__(self):
+        started = time.perf_counter()
         import torch
         from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
         if not torch.cuda.is_available():
@@ -25,6 +26,16 @@ class Engine:
                 load_in_4bit=True, bnb_4bit_quant_type="nf4",
                 bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_use_double_quant=True))
         self.model.eval()
+        self.load_seconds = time.perf_counter() - started
+
+    def diagnostics(self):
+        cuda = self.torch.cuda
+        free, total = cuda.mem_get_info()
+        return {"gpu": cuda.get_device_name(0), "free_bytes": free,
+                "total_bytes": total, "allocated_bytes": cuda.memory_allocated(),
+                "reserved_bytes": cuda.memory_reserved(), "load_seconds": self.load_seconds,
+                "quantization": "NF4 double quant / BF16", "context_limit": 4096,
+                "output_limit": 1024}
 
     def generate(self, payload, cancelled, delta):
         from transformers import StoppingCriteria, StoppingCriteriaList, TextStreamer
@@ -143,6 +154,11 @@ def serve(reader, writer, factory=Engine):
                 if kind == "health":
                     emit(id_, "result", {"state": "generating" if busy else "ready",
                                          "model": MODEL, "revision": REVISION})
+                elif kind == "diagnostics":
+                    if busy:
+                        emit(id_, "error", {"code": "busy"})
+                    else:
+                        emit(id_, "result", engine.diagnostics() if hasattr(engine, "diagnostics") else {})
                 elif kind == "generate":
                     if busy:
                         emit(id_, "error", {"code": "busy"})
