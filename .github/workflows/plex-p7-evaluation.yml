@@ -1,0 +1,48 @@
+name: plex-p7-evaluation
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/plex-p7-evaluation.yml"
+      - ".gitattributes"
+      - "benchmarks/p7/**"
+      - "training/p7/*.json"
+      - "scripts/*plex_p7*.py"
+      - "scripts/Invoke-Plex7BEvaluation.ps1"
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check frozen data, protocol and paired reports without weights
+        working-directory: scripts
+        run: >
+          python -B -m unittest -v
+          test_plex_p7_compare test_plex_p7_suite test_plex_p7_report
+          test_plex_p7_sandbox.SandboxUnitTests
+          test_plex_p7_judge.JudgePolicyTests
+          test_plex_p7_functional.ProtocolTests
+  isolated-references:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the trusted fixture runtime
+        run: sudo apt-get install -y bubblewrap libseccomp2
+      - name: Check isolation and authored reference functions
+        working-directory: scripts
+        run: >
+          /usr/bin/python3 -B -m unittest -v
+          test_plex_p7_sandbox.SandboxRuntimeTests
+          test_plex_p7_judge.IsolatedJudgeTests
+          test_plex_p7_functional.FunctionalRuntimeTests

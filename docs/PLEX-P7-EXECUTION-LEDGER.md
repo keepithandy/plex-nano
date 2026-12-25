@@ -21,6 +21,20 @@ release decision remain open. Keep these cases out of training. The final holdou
 - The four suite tests and four comparison tests passed locally before generation.
   They check exact overlap and structure. Functional assertions are a separate step.
 
+### PR #240 · restricted functional checks
+
+At generation revision `7c1aae9`, an offline 600-response run was started with the frozen
+suite. The scorer is a separate CPU process. It validates the full report and invokes
+only the trusted judge in Bubblewrap. The judge installs a default-deny syscall filter
+before parsing candidate data. A restricted single-function AST can run with selected
+built-ins. Expected values stay in the parent. No chat or workspace code is executed.
+
+Ubuntu WSL passed all 60 P7 tests including the original 15 isolation regressions.
+All 100 authored references passed and all 30 supplied buggy inputs failed their tests.
+The filter denied the trusted process, thread, network and file probes on this host.
+This is bounded experimental evaluation, with no independent security audit.
+The scoring step must retain unsupported results and infrastructure errors separately.
+
 ## Mission and boundaries
 Build one specialized local coding model, using an existing open-weight foundation and adapter training rather than restarting scratch pretraining. Preserve the original 27.6M and 600.4M research, checkpoints, legacy CLI and master roadmap. Qwen2.5-Coder-7B-Instruct is the working experimental foundation, not a proven winner of the candidate comparison. Owner has requested restarting training; experimental adaptation is authorized, production promotion and merge are not. Keep this PR draft on its existing branch. No automatic repository discovery, code execution from chat, file overwrites or training on benchmark answers.
 
