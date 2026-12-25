@@ -9,7 +9,7 @@ import re
 import statistics
 import subprocess
 
-from plex_p7_benchmark import DATA, ROOT
+from plex_p7_benchmark import DATA, FILE_MAP_INSTRUCTION, ROOT
 from plex_p7_functional import InfrastructureError, assess, behavior
 from plex_p7_suite import (CONFIG_SHA, DEVELOPMENT, DEVELOPMENT_SHA, PILOT_SHA,
                            TRAINING_SHA, WEIGHTS, checked_bytes, decode)
@@ -42,6 +42,13 @@ def verify(raw):
     digest = meta["dataset_sha256"]
     require(digest in SUITES, "Unknown benchmark digest")
     cases = decode(checked_bytes(SUITES[digest], digest))
+    if meta.get("profile") == "file-map-v1":
+        require(digest == DEVELOPMENT_SHA and meta.get("file_map_instruction") ==
+                FILE_MAP_INSTRUCTION, "Unexpected file-map probe")
+        cases = [c for c in cases if c["category"] == "multifile"]
+    else:
+        require(meta.get("profile", "standard") == "standard"
+                and meta.get("file_map_instruction") is None, "Unexpected prompt profile")
     require(meta["case_ids"] == [c["id"] for c in cases], "Case order mismatch")
     require(meta["model"] == MODEL and meta["base_revision"] == REVISION
             and meta["context_limit"] == 4096 and meta["output_limit"] == 1024
@@ -132,6 +139,7 @@ def score_report(raw, revision):
         raise InfrastructureError("Required isolated judge probe failed")
     report = {
         "schema": "plex-p7-comparison-v1", "suite": SUITES[meta["dataset_sha256"]].name,
+        "profile": meta.get("profile", "standard"),
         "dataset_sha256": meta["dataset_sha256"], "input_sha256": hashlib.sha256(raw).hexdigest(),
         "generation_revision": meta["revision"], "scorer_revision": revision,
         "model": MODEL, "base_revision": REVISION,

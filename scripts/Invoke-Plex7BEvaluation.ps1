@@ -19,6 +19,8 @@ param(
     [Parameter(ParameterSetName='Compare')]
     [ValidateSet('pilot', 'development-001')]
     [string]$Suite = 'development-001',
+    [Parameter(ParameterSetName='Compare')]
+    [switch]$FileMapProbe,
     [Parameter(Mandatory, ParameterSetName='Score')]
     [string]$Rescore,
     [string]$Distro = 'Ubuntu',
@@ -28,6 +30,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) { throw 'WSL is unavailable.' }
+if ($FileMapProbe -and $Suite -ne 'development-001') { throw 'FileMapProbe requires development-001.' }
 $LinuxHome = & wsl.exe -d $Distro --exec /usr/bin/printenv HOME
 if ($LASTEXITCODE -ne 0 -or -not $LinuxHome) { throw "Cannot resolve HOME for $Distro." }
 $LinuxHome = $LinuxHome.Trim().TrimEnd('/')
@@ -53,9 +56,11 @@ try {
         if ($PSCmdlet.ParameterSetName -eq 'Check') { return }
         $Rescore = "$OutputStem.jsonl"
         Write-Host "Collecting $Suite responses in $Rescore"
-        Invoke-PlexEvaluationPython @('scripts/plex_p7_compare.py', '--experiment-001',
+        $CompareArguments = @('scripts/plex_p7_compare.py', '--experiment-001',
             '--checkpoint-root', $CheckpointRoot, '--dataset', "benchmarks/p7/$Suite.json",
             '--output', $Rescore)
+        if ($FileMapProbe) { $CompareArguments += '--file-map-probe' }
+        Invoke-PlexEvaluationPython $CompareArguments
     }
     Invoke-PlexEvaluationPython @('scripts/plex_p7_report.py', '--input', $Rescore,
         '--output', "$OutputStem.scores.json")

@@ -63,6 +63,12 @@ class ReportTests(unittest.TestCase):
         self.rows[0].pop("adapter_config_sha256")
         self.assertEqual(len(verify(raw(self.rows))[2]), 6)
 
+    def test_alternate_instructions_cannot_be_mixed_with_standard_run(self):
+        for profile in ("file-map-v1", "unknown", "standard"):
+            self.rows[0].update(profile=profile, file_map_instruction="unverified prompt")
+            with self.assertRaisesRegex(ValueError, "probe|profile"):
+                verify(raw(self.rows))
+
     def test_per_response_checks(self):
         for field, value in (("input_tokens", 19), ("adapter", None), ("revision", "different"),
                              ("generated_tokens", 1025), ("elapsed_seconds", float("nan")),

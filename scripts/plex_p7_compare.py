@@ -7,7 +7,7 @@ import subprocess
 import threading
 from pathlib import Path
 
-from plex_p7_benchmark import DATA, ROOT, run
+from plex_p7_benchmark import DATA, FILE_MAP_INSTRUCTION, ROOT, run
 from plex_p7_suite import (CONFIG_SHA, DEVELOPMENT_SHA, PILOT_SHA, TRAINING_SHA,
                            check_checkpoint, decode)
 from plex_p7_worker import Engine, MODEL, REVISION, validate_adapter
@@ -49,7 +49,7 @@ class ResidentComparison:
             threading.Event(), lambda _: None)
 
 
-def compare(client, cases, checkpoints, write, identities):
+def compare(client, cases, checkpoints, write, identities, *, file_map_probe=False):
     for step, checkpoint in [(None, None), *checkpoints]:
         if checkpoint is not None:
             client.select(checkpoint, step)
@@ -64,7 +64,7 @@ def compare(client, cases, checkpoints, write, identities):
         json_valid = 0
         json_total = 0
         by_id = {case["id"]: case for case in cases}
-        for row in run(client, cases):
+        for row in run(client, cases, file_map_probe=file_map_probe):
             result = row["result"]
             if (result.get("adapter") != identity or result.get("model") != MODEL
                     or result.get("revision") != REVISION):
@@ -95,6 +95,8 @@ def main():
     parser.add_argument("--dataset", type=Path, default=DATA)
     parser.add_argument("--experiment-001", action="store_true",
                         help="Require the recorded QLoRA run and a frozen P7 suite")
+    parser.add_argument("--file-map-probe", action="store_true",
+                        help="Post-hoc prompt diagnostic on the 20 development multi-file cases")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     os.environ["HF_HUB_OFFLINE"] = "1"
@@ -104,6 +106,10 @@ def main():
     if args.experiment_001 and digest not in (DEVELOPMENT_SHA, PILOT_SHA):
         parser.error("Unknown experiment 001 evaluation dataset")
     cases = decode(raw)
+    if args.file_map_probe:
+        if not args.experiment_001 or digest != DEVELOPMENT_SHA:
+            parser.error("--file-map-probe needs --experiment-001 and development-001.json")
+        cases = [c for c in cases if c["category"] == "multifile"]
     if not isinstance(cases, list) or not cases:
         raise ValueError("Expected nonempty case list")
     ids = [case["id"] for case in cases]
@@ -129,6 +135,8 @@ def main():
                 print(record, flush=True)
         write({"type": "metadata", "revision": revision,
                "dataset_sha256": digest,
+               "profile": "file-map-v1" if args.file_map_probe else "standard",
+               "file_map_instruction": FILE_MAP_INSTRUCTION if args.file_map_probe else None,
                "training_sha256": TRAINING_SHA if args.experiment_001 else None,
                "adapter_config_sha256": CONFIG_SHA if args.experiment_001 else None,
                "model": MODEL, "base_revision": REVISION,
@@ -136,7 +144,8 @@ def main():
                "output_limit": 1024, "decoding": "greedy",
                "case_ids": ids, "functional": "pending"})
         compare(ResidentComparison(Engine(), experiment_001=args.experiment_001),
-                cases, checkpoints, write, {i["step"]: i for i in identities})
+                cases, checkpoints, write, {i["step"]: i for i in identities},
+                file_map_probe=args.file_map_probe)
 
 
 if __name__ == "__main__":

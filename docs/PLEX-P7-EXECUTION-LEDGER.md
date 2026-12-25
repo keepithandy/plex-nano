@@ -49,6 +49,20 @@ GitHub's Ubuntu 24.04 job could not initialize the sandbox. The Ubuntu 26.04 job
 at `f9bb4fe` passed the same isolation tests with a separate startup diagnostic.
 No runner security settings were relaxed.
 
+### Development comparison and follow-up hypothesis
+
+First full run, generation `7c1aae9`, scoring `fa69157`. All six candidates completed
+100 responses each. The base passed 86 functional checks, followed by 83, 73, 74,
+72 and 72 at the five recorded steps. The base passed 13/20 multi-file tasks and
+step 100 passed 2/20. Generated maps sometimes combined separate files into one value.
+
+The follow-up `file-map-v1` is an exploratory test conceived after seeing these failures.
+Compare the same 20 multi-file tasks on the same six candidates, changing only the system
+instruction. Require one key per changed file, no embedded headers and one terminal newline.
+Compare functional passes, exact source, file-set errors, raw format and duration against
+the original 20-case slice. Never pool these 120 responses with the first 600.
+Keep this variant opt-in regardless of the result. No training or default changes.
+
 ## Mission and boundaries
 Build one specialized local coding model, using an existing open-weight foundation and adapter training rather than restarting scratch pretraining. Preserve the original 27.6M and 600.4M research, checkpoints, legacy CLI and master roadmap. Qwen2.5-Coder-7B-Instruct is the working experimental foundation, not a proven winner of the candidate comparison. Owner has requested restarting training; experimental adaptation is authorized, production promotion and merge are not. Keep this PR draft on its existing branch. No automatic repository discovery, code execution from chat, file overwrites or training on benchmark answers.
 
