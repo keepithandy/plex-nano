@@ -90,3 +90,18 @@ Status: IN PROGRESS (approved). Client explicit keyword adapter_checkpoint and s
 ### Regression reconciliation and tensor validation
 
 Owner reported all 13 initial CPU tests passed in 0.004s after fast-forward to f1a0d56. VERIFIED for that revision only. Worker tensor header/pair/rank checks implemented at f75363be4b2f06916c471d33302c65b500d17b89; tests now use valid synthetic safetensors and add corrupt, unpaired and wrong-rank cases. Updated suite not yet executed; CI unknown. Full model-specific tensor coverage and GPU loading remain unverified. No training or checkpoint writes. Status IN PROGRESS. Next: owner runs updated CPU suite, then verify protocol identity and frozen parameters with real checkpoint. Same PowerShell command as above. No merge.
+
+### Final evidence and closeout — P7-TRAIN-01.6.2
+
+Status: COMPLETE for the approved checkpoint-based inference scope; runtime evidence owner-reported, not independently reproduced. Tested source revision c4f171fcccb351ac0b62fcab4756517d388c22a8. Owner fast-forwarded and ran the expanded CPU suite: 16/16 passed in 1.740 s. Live Engine load of /home/quali/plex-p7-training-1798172088/checkpoint-0100 succeeded on RTX 4080 SUPER; pinned model Qwen/Qwen2.5-Coder-7B-Instruct revision c03e6d358207e414f1eca0bb1891e29f1db0e242, step 100, adapter SHA-256 309beb9ca1b2c398d070ce35727481b7f697aaed3928a3e8d12818f182b19c9f. Trainable parameters 0; load 11.752167505 s; allocated 5723585536 bytes, reserved 5890899968, free 9826205696, total 17170956288. NF4 double quant/BF16; context 4096, output cap 1024. Client ready and generation result both reported matching model/revision/adapter identity. Prompt: Return only Python code; write a function returning the second largest distinct integer in a list or None if unavailable. Raw response:
+
+```python
+def second_largest(nums):
+    unique_nums = set(nums)
+    if len(unique_nums) < 2:
+        return None
+    sorted_nums = sorted(unique_nums, reverse=True)
+    return sorted_nums[1]
+```
+
+EOS; input 37 tokens, output 46, elapsed 3.01272048 s, first token 0.899410511 s, 15.26859206002409 tokens/s, peak allocated 5764186112 bytes, peak reserved 5890899968 bytes. Correct by inspection only; not executed. Earlier base speed ~44 tokens/s is uncontrolled and does not establish adapter overhead. Default base launch arguments covered by CPU tests; no fresh base GPU run in this gate. Standalone final adapter directory not supported; explicit checkpoint roots are the chosen interface. No training or checkpoint writes performed; all other checkpoint hashes not independently checked. CI status unverified. Modified files across milestone: scripts/plex_p7_worker.py, scripts/plex_p7_client.py, scripts/test_plex_p7_adapter.py, this ledger. No local command required now. Next approved task: P7-TRAIN-01.6.3 — Comparative Evaluation Runner, one resident base, explicit checkpoint switching, identical prompts/budgets and raw metrics for base and steps 10, 30, 50, 90, 100. Do not promote adapter or merge PR #239. This closeout commit records its parent revision; its own SHA is available from Git history.
