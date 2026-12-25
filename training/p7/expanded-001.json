@@ -1,0 +1,194 @@
+[
+  {
+    "id": "seed-1",
+    "split": "train",
+    "family": "mapping",
+    "prompt": "Write only Python source for invert_unique(d), reversing a dictionary whose values are unique.",
+    "answer": "def invert_unique(d):\n    return {v: k for k, v in d.items()}",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "seed-2",
+    "split": "train",
+    "family": "strings",
+    "prompt": "Return only Python source for normalize_spaces(s), collapsing whitespace and trimming ends.",
+    "answer": "def normalize_spaces(s):\n    return ' '.join(s.split())",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "seed-3",
+    "split": "train",
+    "family": "bounds",
+    "prompt": "Write clamp(x, lo, hi) assuming lo <= hi. Return only source.",
+    "answer": "def clamp(x, lo, hi):\n    return max(lo, min(x, hi))",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "seed-4",
+    "split": "train",
+    "family": "edit",
+    "prompt": "Change only the comparison to inclusive. Return complete source, no fences.\ndef eligible(age):\n    return age > 18",
+    "answer": "def eligible(age):\n    return age >= 18",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "seed-5",
+    "split": "train",
+    "family": "json",
+    "prompt": "Return a JSON object with key source containing Python code defining square(x). No markdown.",
+    "answer": "{\"source\":\"def square(x):\\n    return x * x\\n\"}",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "seed-6",
+    "split": "train",
+    "family": "collections",
+    "prompt": "Return only Python source for flatten_once(rows), flattening one level of nested lists.",
+    "answer": "def flatten_once(rows):\n    return [item for row in rows for item in row]",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "seed-7",
+    "split": "train",
+    "family": "bug",
+    "prompt": "Fix division by zero for empty input by returning None. Return source only.\ndef average(xs):\n    return sum(xs) / len(xs)",
+    "answer": "def average(xs):\n    return sum(xs) / len(xs) if xs else None",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "seed-8",
+    "split": "train",
+    "family": "edit",
+    "prompt": "Change only the retry count to 4. Return source only.\nRETRIES = 2\nDELAY = 1",
+    "answer": "RETRIES = 4\nDELAY = 1",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "seed-9",
+    "split": "dev",
+    "family": "ordering",
+    "prompt": "Return only Python source for sorted_keys(d), returning keys in ascending order.",
+    "answer": "def sorted_keys(d):\n    return sorted(d)",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "seed-10",
+    "split": "dev",
+    "family": "predicate",
+    "prompt": "Return only Python source for all_positive(xs), true when every element exceeds zero, including empty input.",
+    "answer": "def all_positive(xs):\n    return all(x > 0 for x in xs)",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-1",
+    "split": "train",
+    "family": "mapping",
+    "prompt": "Write only Python source for merge_counts(a,b), summing counts for shared keys without mutating inputs.",
+    "answer": "def merge_counts(a, b):\n    out = dict(a)\n    for k, v in b.items():\n        out[k] = out.get(k, 0) + v\n    return out",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-2",
+    "split": "train",
+    "family": "strings",
+    "prompt": "Return source only: remove_prefix(s,p) removes p once if present.",
+    "answer": "def remove_prefix(s, p):\n    return s[len(p):] if s.startswith(p) else s",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-3",
+    "split": "train",
+    "family": "collections",
+    "prompt": "Return source only for chunks(xs,n), splitting a list into consecutive slices of positive size n.",
+    "answer": "def chunks(xs, n):\n    return [xs[i:i+n] for i in range(0, len(xs), n)]",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-4",
+    "split": "train",
+    "family": "bounds",
+    "prompt": "Return source only for in_range(x,lo,hi), inclusive lower and exclusive upper bounds.",
+    "answer": "def in_range(x, lo, hi):\n    return lo <= x < hi",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-5",
+    "split": "train",
+    "family": "bug",
+    "prompt": "Fix the mutable default; return only complete source.\ndef append_item(x, items=[]):\n    items.append(x)\n    return items",
+    "answer": "def append_item(x, items=None):\n    if items is None:\n        items = []\n    items.append(x)\n    return items",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-6",
+    "split": "train",
+    "family": "json",
+    "prompt": "Return JSON only with key source containing a function cube(x).",
+    "answer": "{\"source\":\"def cube(x):\\n    return x ** 3\\n\"}",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-7",
+    "split": "train",
+    "family": "edit",
+    "prompt": "Change only the separator to a colon. Return complete source only.\ndef join_pair(a,b):\n    return a + '-' + b",
+    "answer": "def join_pair(a,b):\n    return a + ':' + b",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-8",
+    "split": "train",
+    "family": "collections",
+    "prompt": "Return source only for partition_even(xs), returning a tuple of even and odd lists preserving order.",
+    "answer": "def partition_even(xs):\n    return ([x for x in xs if x % 2 == 0], [x for x in xs if x % 2 != 0])",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-9",
+    "split": "train",
+    "family": "mapping",
+    "prompt": "Return source only for group_lengths(words), mapping lengths to lists of words in input order.",
+    "answer": "def group_lengths(words):\n    out = {}\n    for word in words:\n        out.setdefault(len(word), []).append(word)\n    return out",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-10",
+    "split": "train",
+    "family": "bug",
+    "prompt": "Fix the missing return on recursive calls. Return source only.\ndef factorial(n):\n    if n <= 1:\n        return 1\n    n * factorial(n-1)",
+    "answer": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n-1)",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-11",
+    "split": "train",
+    "family": "strings",
+    "prompt": "Return source only for initials(name), uppercase first letters of whitespace-separated words.",
+    "answer": "def initials(name):\n    return ''.join(word[0].upper() for word in name.split())",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-12",
+    "split": "train",
+    "family": "json",
+    "prompt": "Return JSON only with key source defining is_empty(xs), true for empty lists.",
+    "answer": "{\"source\":\"def is_empty(xs):\\n    return not xs\\n\"}",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-13",
+    "split": "dev",
+    "family": "ordering",
+    "prompt": "Return only Python source for sort_by_length(words), stable ascending length order.",
+    "answer": "def sort_by_length(words):\n    return sorted(words, key=len)",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  },
+  {
+    "id": "exp-14",
+    "split": "dev",
+    "family": "predicate",
+    "prompt": "Return source only for any_negative(xs), true if at least one number is negative.",
+    "answer": "def any_negative(xs):\n    return any(x < 0 for x in xs)",
+    "provenance": "Original synthetic example authored for Plex PR 239; no external source"
+  }
+]

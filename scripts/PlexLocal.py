@@ -341,21 +341,21 @@ class ConsoleView:
         dots = "…" if self.graphics else "..."
         return dots + value[-max(1, limit - len(dots)):]
 
-    def dashboard(self):
+    def dashboard(self, model_label="600M  /  M11 step 200", model_state="Loads on request"):
         width = min(76, shutil.get_terminal_size().columns - 2)
         bar = "─" if self.graphics else "-"
         print()
         if self.graphics and width >= 56:
-            side = ("", "PLEX LOCAL", "Coding console", "600M  /  M11 step 200", "")
+            side = ("", "PLEX LOCAL", "Coding console", model_label, "")
             for row, tone, detail in zip(self.logo, ("ice", "cyan", "blue", "blue", "violet"), side):
                 print("  " + self.ink(row, tone) + "    " +
                       self.ink(detail, "ice" if detail == "PLEX LOCAL" else "muted"))
         else:
             print("  " + self.ink("PLEX LOCAL", "cyan"))
-            print("  " + self.ink("600M  /  M11 step 200", "muted"))
+            print("  " + self.ink(model_label, "muted"))
         print("  " + self.ink(bar * max(1, width - 1), "rule"))
         print("  " + self.ink("Folder   ", "muted") + self.fit(Path.cwd(), max(6, width - 10)))
-        print("  " + self.ink("Model    ", "muted") + "Loads on request")
+        print("  " + self.ink("Model    ", "muted") + model_state)
         print()
         shortcuts = (('/open "file.js"', "Open file"), ("/paste", "Paste code"), ("/help", "Commands"))
         if width >= 62:
@@ -604,15 +604,149 @@ def main():
             print(view.ink("Plex: ", "removed") + str(exc))
 
 
+def p7_dashboard():
+    """Opt-in conversational mode; history stays in memory."""
+    from plex_p7_client import Client, RequestError, safe_text
+    from plex_p7_chat import Conversation, format_metrics
+    from plex_p7_workspace import Workspace
+    workspace = Workspace()
+    view = ConsoleView(terminal_supports_ansi())
+    view.dashboard("7B  /  Qwen foundation", "Persistent NF4 / 4096 context")
+    print("Loading local model...")
+    with Client() as client:
+        chat = Conversation(client)
+        print("Model:", safe_text(client.identity.get("model", "unknown")))
+        print("Revision:", safe_text(client.identity.get("revision", "unknown")))
+        print("/status /gpu /model /research /help /reset /tokens N /exit | /open /paste /show /edit /accept /reject /undo /save-as")
+        while True:
+            request = input(view.prompt("workspace", workspace.source, workspace.original, workspace.pending)).strip()
+            if not request:
+                continue
+            if request in {"/exit", "/quit"}:
+                if workspace.dirty and input("Discard unsaved edits? [y/N] ").lower() != "y":
+                    continue
+                break
+            if request == "/gpu":
+                try:
+                    info = client.request("diagnostics")
+                    for key, value in info.items():
+                        if key.endswith("_bytes"):
+                            value = f"{value / 1024**3:.2f} GiB"
+                        print(f"{key}: {safe_text(value)}")
+                except RequestError as exc:
+                    print(safe_text(exc))
+                continue
+            if request == "/model":
+                print("Active provisional foundation:", safe_text(client.identity))
+                print("Candidate switching and training remain disabled pending benchmark approval.")
+                continue
+            if request == "/research":
+                print("Foundation benchmark results: pending; no final model selected.")
+                print("Research: docs/PLEX-P7-01-FOUNDATION-RESEARCH.md")
+                print("Legacy research: PLEX-MASTER-ROADMAP.md; plex --legacy")
+                continue
+            if request == "/help":
+                print("/status /gpu /model /research /reset /tokens N /clear /exit")
+                print("/open /paste /show /edit /accept /reject /undo /save-as")
+                continue
+            if request == "/status":
+                print(safe_text(client.request("health")))
+                print("Retained turns:", len(chat.history) // 2,
+                      "| Output budget:", chat.limit)
+                if chat.last_result:
+                    print(format_metrics(chat.last_result))
+                continue
+            if request == "/reset":
+                chat.reset()
+                print("Conversation cleared.")
+                continue
+            if request.startswith("/tokens "):
+                try:
+                    chat.set_limit(int(request.split()[1]))
+                    print("Output budget:", chat.limit)
+                except ValueError:
+                    print("Use /tokens N with N between 1 and 1024.")
+                continue
+            command, _, argument = request.partition(" ")
+            if command in {"/open", "/paste", "/show", "/edit", "/accept", "/reject", "/undo", "/save-as"}:
+                try:
+                    if command == "/open":
+                        workspace.open(argument)
+                        print("Source loaded.")
+                    elif command == "/paste":
+                        print("Paste source; finish with a line containing only /end")
+                        lines = []
+                        while True:
+                            line = input()
+                            if line == "/end":
+                                break
+                            lines.append(line)
+                        workspace.load("\n".join(lines) + "\n")
+                    elif command == "/show":
+                        print(safe_text(workspace.source or ""))
+                    elif command == "/edit":
+                        if not argument:
+                            raise ValueError("Provide an edit instruction")
+                        diff = workspace.propose(client, argument)
+                        print(safe_text(diff) or "No changes proposed.")
+                        print("Review with /accept or /reject. Nothing written.")
+                    elif command == "/accept":
+                        workspace.accept()
+                        print("Accepted into buffer only.")
+                    elif command == "/reject":
+                        workspace.reject()
+                    elif command == "/undo":
+                        workspace.undo()
+                    elif command == "/save-as":
+                        workspace.save_as(argument)
+                        print("Saved new file.")
+                except (ValueError, OSError, RequestError) as exc:
+                    print("Workspace:", safe_text(exc))
+                except KeyboardInterrupt:
+                    print("Workspace operation interrupted.")
+                    if client.closed.is_set():
+                        break
+                continue
+            if request == "/clear":
+                if view.color:
+                    print("\033[2J\033[H", end="")
+                view.dashboard("7B  /  Qwen foundation", "Persistent NF4 / 4096 context")
+                continue
+            if request.startswith("/"):
+                print("Commands: /status /gpu /model /research /help /reset /tokens N /exit /open /paste /show /edit /accept /reject /undo /save-as")
+                continue
+            try:
+                print("Plex > ", end="", flush=True)
+                answer = chat.ask(request, lambda text: print(text, end="", flush=True))
+                print("\n" + format_metrics(answer))
+            except RequestError as exc:
+                print("\nRequest rejected:", safe_text(exc))
+            except KeyboardInterrupt:
+                print("\nGeneration interrupted.")
+                if client.closed.is_set():
+                    break
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--infer"]:
+    if sys.argv[1:] == ["--p7"]:
+        try:
+            p7_dashboard()
+        except (EOFError, KeyboardInterrupt):
+            print()
+        except (RuntimeError, OSError, ImportError, ValueError) as exc:
+            print("Plex 7B:", str(exc), file=sys.stderr)
+            sys.exit(1)
+    elif sys.argv[1:] == ["--infer"]:
         print(json.dumps(generate(*json.load(sys.stdin))))
     elif sys.argv[1:] == ["--compare-copy-prompts"]:
         if sys.platform == "win32":
             sys.exit(subprocess.run(wsl_command("--compare-copy-prompts")).returncode)
         compare_copy_prompts()
-    else:
+    elif sys.argv[1:] in ([], ["--legacy"]):
         try:
             main()
         except (EOFError, KeyboardInterrupt):
             print()
+    else:
+        print("Usage: PlexLocal.py [--p7 | --legacy]", file=sys.stderr)
+        sys.exit(2)

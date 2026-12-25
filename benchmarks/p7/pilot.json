@@ -1,0 +1,176 @@
+[
+  {
+    "id": "gen-01",
+    "category": "generation",
+    "prompt": "Write Python function unique_first(s) returning the first non-repeating character or None.",
+    "entry": "unique_first",
+    "expected": [
+      [
+        [
+          "aabbc"
+        ],
+        "c"
+      ],
+      [
+        [
+          ""
+        ],
+        null
+      ],
+      [
+        [
+          "aabb"
+        ],
+        null
+      ],
+      [
+        [
+          "abac"
+        ],
+        "b"
+      ]
+    ]
+  },
+  {
+    "id": "gen-02",
+    "category": "generation",
+    "prompt": "Write Python function rotate(xs,k) returning a new list rotated right by k, including negative k and empty lists.",
+    "entry": "rotate",
+    "expected": [
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          1
+        ],
+        [
+          3,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          -1
+        ],
+        [
+          2,
+          3,
+          1
+        ]
+      ],
+      [
+        [
+          [],
+          4
+        ],
+        []
+      ]
+    ]
+  },
+  {
+    "id": "fix-01",
+    "category": "bugfix",
+    "prompt": "Fix this Python function, retaining its name:\ndef total(xs):\n    return sum(xs[1:])",
+    "entry": "total",
+    "expected": [
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        6
+      ],
+      [
+        [
+          []
+        ],
+        0
+      ],
+      [
+        [
+          [
+            -5
+          ]
+        ],
+        -5
+      ]
+    ]
+  },
+  {
+    "id": "fix-02",
+    "category": "bugfix",
+    "prompt": "Fix this Python function to return True only for nonempty strings of ASCII digits:\ndef digits(s):\n    return all(c.isdigit() for c in s)",
+    "entry": "digits",
+    "expected": [
+      [
+        [
+          ""
+        ],
+        false
+      ],
+      [
+        [
+          "123"
+        ],
+        true
+      ],
+      [
+        [
+          "²"
+        ],
+        false
+      ],
+      [
+        [
+          "1a"
+        ],
+        false
+      ]
+    ]
+  },
+  {
+    "id": "edit-01",
+    "category": "edit",
+    "prompt": "Change only the subtraction operator to addition in the following source. Return the complete source:\ndef add(a, b):\n    return a - b\n",
+    "entry": "exact",
+    "expected": "def add(a, b):\n    return a + b\n"
+  },
+  {
+    "id": "edit-02",
+    "category": "edit",
+    "prompt": "Change only the default timeout from 5 to 10. Return complete source:\ndef connect(timeout=5):\n    return timeout\n",
+    "entry": "exact",
+    "expected": "def connect(timeout=10):\n    return timeout\n"
+  },
+  {
+    "id": "multi-01",
+    "category": "multifile",
+    "prompt": "File config.py defines LIMIT = 3. File main.py imports LIMIT and defines allowed(n) returning n <= LIMIT. To make the limit 5 without changing main.py, return a JSON object mapping only the changed filename to its complete source.",
+    "entry": "json",
+    "expected": {
+      "config.py": "LIMIT = 5\n"
+    }
+  },
+  {
+    "id": "multi-02",
+    "category": "multifile",
+    "prompt": "File mathutil.py defines def double(x): return x*2. File app.py contains from mathutil import double\\nprint(double(3))\\n. Rename double to twice in both files. Return JSON mapping both filenames to complete source.",
+    "entry": "json",
+    "expected": {
+      "mathutil.py": "def twice(x): return x*2\n",
+      "app.py": "from mathutil import twice\nprint(twice(3))\n"
+    }
+  }
+]

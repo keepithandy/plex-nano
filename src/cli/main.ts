@@ -8,6 +8,7 @@ const help = `Plex v0.1.0
 
 Usage:
   plex              Open the local coding dashboard
+  plex --legacy     Open the original 600M dashboard
   plex --help
   plex --version
   plex [--repo <directory>] "<implementation request>"
@@ -25,14 +26,21 @@ Current Plex Nano model/research commands live in the Python training workspace;
 Implementation requests are not available in this legacy CLI.
 `;
 
-function openDashboard(): number {
+function openDashboard(legacy = false): number {
+  if (!legacy && process.platform === 'win32') {
+    const distro = process.env.PLEX_P7_DISTRO || 'Ubuntu';
+    const root = process.env.PLEX_P7_ROOT || '/home/quali/plex-7b';
+    const result = spawnSync('wsl.exe', ['-d', distro, '--', 'bash', `${root}/scripts/start-plex7b.sh`, root], { stdio: 'inherit' });
+    if (result.error) console.error(`Plex 7B: ${result.error.message}`);
+    return result.status ?? 1;
+  }
   const script = fileURLToPath(new URL('../../scripts/PlexLocal.py', import.meta.url));
   const launchers: [string, ...string[]][] = process.platform === 'win32'
     ? [['python'], ['py', '-3']]
     : [['python3'], ['python']];
 
   for (const [program, ...args] of launchers) {
-    const result = spawnSync(program, [...args, script], { stdio: 'inherit' });
+    const result = spawnSync(program, [...args, script, legacy ? '--legacy' : '--p7'], { stdio: 'inherit' });
     if ((result.error as NodeJS.ErrnoException | undefined)?.code === 'ENOENT') continue;
     if (process.platform === 'win32' && program === 'python' && result.status === 9009) continue;
     if (result.error) console.error(`Plex: ${result.error.message}`);
@@ -44,6 +52,7 @@ function openDashboard(): number {
 
 async function main(): Promise<number> {
   if (process.argv.length === 2) return openDashboard();
+  if (process.argv.slice(2).join(' ') === '--legacy') return openDashboard(true);
   let args: ReturnType<typeof parseArgs>;
   try {
     args = parseArgs({

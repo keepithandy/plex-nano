@@ -1,0 +1,27 @@
+{
+  "provenance": "Owner-reported local GPU smoke output; not independently rerun",
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+  "dataset_sha256": "673bfbfa0f041af698c4c6fcac776f15bb4af406cc250e9ae8de6a245cf99a34",
+  "seed": 42,
+  "rank": 16,
+  "context": 1024,
+  "accumulation": 16,
+  "lr": 0.0001,
+  "trainable_parameters": 40370176,
+  "train_tokens": 528,
+  "metrics": [
+    {
+      "step": 1,
+      "loss": 0.38342069752980024,
+      "gradient_norm": 0.6615500450134277
+    }
+  ],
+  "validation_loss": [
+    0.8412347435951233,
+    0.27507483959198
+  ],
+  "reload_loss": 0.8412347435951233,
+  "peak_reserved_bytes": 10462691328,
+  "seconds": 14.685964052000003
+}
