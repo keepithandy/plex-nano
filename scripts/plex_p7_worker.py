@@ -1,4 +1,7 @@
 """Persistent local P7 worker. JSONL protocol v1; no generated code execution."""
+import argparse
+import hashlib
+from pathlib import Path
 import json
 import os
 import sys
@@ -10,8 +13,40 @@ REVISION = "c03e6d358207e414f1eca0bb1891e29f1db0e242"
 MAX_FRAME = 1024 * 1024
 
 
+def validate_adapter(checkpoint):
+    """Require a local training checkpoint with pinned provenance."""
+    root = Path(checkpoint).expanduser().resolve(strict=True)
+    state = json.loads((root / "state.json").read_text(encoding="utf-8"))
+    identity = state["identity"]
+    step = state["step"]
+    if identity.get("model") != MODEL or identity.get("revision") != REVISION:
+        raise ValueError("Adapter base model or revision mismatch")
+    if type(step) is not int or step <= 0:
+        raise ValueError("Invalid checkpoint step")
+    adapter = root / "adapter"
+    config = json.loads((adapter / "adapter_config.json").read_text(encoding="utf-8"))
+    if (config.get("base_model_name_or_path") != MODEL
+            or config.get("revision") not in (None, REVISION)
+            or config.get("peft_type") != "LORA"
+            or config.get("task_type") != "CAUSAL_LM"
+            or config.get("r") != identity.get("rank")):
+        raise ValueError("Incompatible adapter configuration")
+    weights = adapter / "adapter_model.safetensors"
+    if not weights.is_file() or weights.stat().st_size == 0:
+        raise ValueError("Missing adapter safetensors")
+    if (adapter / "adapter_model.bin").exists():
+        raise ValueError("Pickle adapter weights are not supported")
+    with weights.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    return adapter, {"step": step, "revision": REVISION, "sha256": digest,
+                     "checkpoint": str(root)}
+
+
 class Engine:
-    def __init__(self):
+    def __init__(self, checkpoint=None):
+        self.adapter = None
+        if checkpoint is not None:
+            adapter_path, self.adapter = validate_adapter(checkpoint)
         started = time.perf_counter()
         import torch
         from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
@@ -25,6 +60,12 @@ class Engine:
             device_map={"": 0}, quantization_config=BitsAndBytesConfig(
                 load_in_4bit=True, bnb_4bit_quant_type="nf4",
                 bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_use_double_quant=True))
+        if self.adapter is not None:
+            from peft import PeftModel
+            self.model = PeftModel.from_pretrained(
+                self.model, str(adapter_path), is_trainable=False, local_files_only=True)
+        for parameter in self.model.parameters():
+            parameter.requires_grad_(False)
         self.model.eval()
         self.load_seconds = time.perf_counter() - started
 
@@ -35,7 +76,7 @@ class Engine:
                 "total_bytes": total, "allocated_bytes": cuda.memory_allocated(),
                 "reserved_bytes": cuda.memory_reserved(), "load_seconds": self.load_seconds,
                 "quantization": "NF4 double quant / BF16", "context_limit": 4096,
-                "output_limit": 1024}
+                "output_limit": 1024, "adapter": self.adapter}
 
     def generate(self, payload, cancelled, delta):
         from transformers import StoppingCriteria, StoppingCriteriaList, TextStreamer
@@ -88,7 +129,7 @@ class Engine:
             "eos" if len(tokens) and tokens[-1].item() in eos else
             "length" if len(tokens) >= limit else "other")
         return {"text": self.tokenizer.decode(tokens, skip_special_tokens=True),
-                "model": MODEL, "revision": REVISION, "stop": reason,
+                "model": MODEL, "revision": REVISION, "adapter": self.adapter, "stop": reason,
                 "input_tokens": count, "generated_tokens": len(tokens),
                 "elapsed_seconds": elapsed, "first_token_seconds": first,
                 "tokens_per_second": len(tokens) / max(elapsed, 1e-9),
@@ -114,7 +155,7 @@ def serve(reader, writer, factory=Engine):
     except Exception as exc:
         emit(None, "error", {"code": "load_failed", "message": str(exc)})
         return 1
-    emit(None, "ready", {"model": MODEL, "revision": REVISION})
+    emit(None, "ready", {"model": MODEL, "revision": REVISION, "adapter": getattr(engine, "adapter", None)})
     def run(id_, payload, stop):
         try:
             emit(id_, "started", {})
@@ -153,7 +194,7 @@ def serve(reader, writer, factory=Engine):
                 busy = not idle.is_set()
                 if kind == "health":
                     emit(id_, "result", {"state": "generating" if busy else "ready",
-                                         "model": MODEL, "revision": REVISION})
+                                         "model": MODEL, "revision": REVISION, "adapter": getattr(engine, "adapter", None)})
                 elif kind == "diagnostics":
                     if busy:
                         emit(id_, "error", {"code": "busy"})
@@ -196,4 +237,7 @@ if __name__ == "__main__":
     # Keep library and native stdout chatter away from the protocol pipe.
     protocol = os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8", buffering=1)
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
-    sys.exit(serve(sys.stdin, protocol))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--adapter-checkpoint")
+    args = parser.parse_args()
+    sys.exit(serve(sys.stdin, protocol, lambda: Engine(args.adapter_checkpoint)))
