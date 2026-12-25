@@ -11,17 +11,18 @@ from pathlib import Path
 MAX_FRAME = 1024 * 1024
 
 
-def worker_command():
+def worker_command(adapter_checkpoint=None):
+    extra = [] if adapter_checkpoint is None else ["--adapter-checkpoint", os.fspath(adapter_checkpoint)]
     if os.name == "nt":
         distro = os.environ.get("PLEX_P7_DISTRO", "Ubuntu")
         root = os.environ.get("PLEX_P7_ROOT", "~/plex-7b")
         # Positional argument, not interpolated shell source.
         return ["wsl.exe", "-d", distro, "--", "bash", "-c",
                 'root="$1"; case "$root" in "~/"*) root="$HOME/${root:2}";; esac; '
-                'cd -- "$root" && exec .venv-p7/bin/python scripts/plex_p7_worker.py',
-                "plex-p7", root]
+                'shift; cd -- "$root" && exec .venv-p7/bin/python scripts/plex_p7_worker.py "$@"',
+                "plex-p7", root] + extra
     root = Path(os.environ.get("PLEX_P7_ROOT", str(Path(__file__).resolve().parents[1]))).expanduser()
-    return [str(root / ".venv-p7/bin/python"), str(root / "scripts/plex_p7_worker.py")]
+    return [str(root / ".venv-p7/bin/python"), str(root / "scripts/plex_p7_worker.py")] + extra
 
 
 def safe_text(text):
@@ -38,10 +39,12 @@ class RequestError(WorkerError):
 
 class Client:
     """One foreground request at a time; owns only its child process."""
-    def __init__(self, command=None, startup_timeout=180):
+    def __init__(self, command=None, startup_timeout=180, *, adapter_checkpoint=None):
+        if command is not None and adapter_checkpoint is not None:
+            raise ValueError("Specify either command or adapter_checkpoint, not both")
         self.events = queue.Queue(maxsize=256)
         self.closed = threading.Event()
-        self.process = subprocess.Popen(command or worker_command(), stdin=subprocess.PIPE,
+        self.process = subprocess.Popen(command or worker_command(adapter_checkpoint), stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
             errors="replace", bufsize=1)
         self.diagnostics = ""
