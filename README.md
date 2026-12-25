@@ -150,27 +150,34 @@ The comparative runner then tested six candidates on one identical pilot prompt 
 
 All six reached EOS and matched their expected model identities. Later adapters used a quadratic counting approach where the base and step 10 used linear counting. Improved format on one prompt does not establish improved correctness or efficiency. Cold versus warmed execution also confounds timing.
 
+### 100-task development comparison
+
+[PR #240](https://github.com/keepithandy/plex-nano/pull/240) evaluated the same six candidates on [100 public development tasks](benchmarks/p7/development-001.json). The base passed **86/100** functional checks. Step 10 passed **83/100** and followed the output format on **100/100**. Steps 30, 50, 90 and 100 passed 73, 74, 72 and 72 functional checks respectively. All 600 answers reached EOS.
+
+Multi-file edits accounted for 11 of the 14 net passes lost between the base and step 100. An exploratory prompt change on those same 20 cases improved the base from 13 to 16 passes and step 100 from 2 to 8. The default model and prompt remain unchanged. Unsupported code stays in the denominator. Independent review and fresh validation remain open.
+
+See [full results and regression analysis](benchmarks/p7/development-001-results.md) and the [PowerShell evaluation guide](docs/PLEX-P7-EVALUATION.md). From this Windows checkout, `.\scripts\Invoke-Plex7BEvaluation.ps1` checks data and runs tests in the existing Ubuntu environment without training.
+
 ### Verification and safety boundaries
 
 | Capability | Evidence status |
 |---|---|
 | Persistent inference, chat, workspace preview | Owner-verified local operation |
-| 100-step adapter training | Owner-reported completed run |
+| 100-step adapter training | Local training report and five comparison weight digests checked |
 | Adapter validation | 16/16 CPU tests passed at recorded revision |
-| Comparative runner | 4/4 CPU tests passed; six-candidate GPU smoke completed |
-| Trusted sandbox probe | Owner-reported pass |
-| Sandbox security regression suite | 15 tests committed; execution not yet verified |
-| Independent 100-case functional evaluation | Pending |
+| Comparative runner | 48 pilot, 600 development and 120 separate prompt-probe responses |
+| Sandbox regression suite | Original 15 tests plus restricted judge checks passed on Ubuntu |
+| Public 100-case development suite | Measured locally, independent review pending |
 | Production adapter selection / dashboard promotion | Not approved |
 | Full CI and package validation | Not established |
 
-The Bubblewrap transport is restricted to trusted fixtures. **Never execute raw model output through it.** Aggregate resource/process enforcement, AST allowlisting, reliable setup-error classification and trusted functional assertions remain outstanding. Model-generated changes require review. The system is experimental, not a production security boundary.
+The offline judge accepts only a restricted single-function Python syntax tree in an isolated process. It uses Bubblewrap, a syscall filter and resource limits. The parent verifies typed results. **Never pass model output to the trusted-fixture helper.** The judge has no independent security audit. Chat and workspace previews never execute model responses.
 
 ### Development roadmap
 
-1. Run and reconcile the sandbox regression suite.
-2. Complete fail-closed functional evaluation and independently reviewed 100-case benchmark (25 generation, 30 bug fixes, 25 edits, 20 multi-file).
-3. Preserve disjoint training and evaluation data; compare base and saved checkpoints on identical prompts, scoring correctness, fidelity, format, retention and efficiency separately.
+1. Independently review the 100 development cases, evaluator restrictions and data separation.
+2. Test file boundaries and newline preservation on fresh supplied-code requests.
+3. Compare prompt-only controls and future adapters using matched settings and report per-task regressions.
 4. Select a checkpoint only after evidence supports it; retain the base default until explicit promotion.
 5. Improve dashboard process isolation, large-edit handling, model registry and packaging. Known issues include Ctrl+C during paste potentially terminating the worker and incomplete multi-file workspace support.
 6. Expand curated training only after evaluation and provenance gates are established.
@@ -184,11 +191,11 @@ The Bubblewrap transport is restricted to trusted fixtures. **Never execute raw 
 | Inference | [Worker](scripts/plex_p7_worker.py) · [Client](scripts/plex_p7_client.py) |
 | Chat and editing | [Chat](scripts/plex_p7_chat.py) · [Workspace](scripts/plex_p7_workspace.py) |
 | Training | [Trainer](scripts/plex_p7_train.py) · [Expanded dataset](training/p7/expanded-001.json) |
-| Evaluation | [Benchmark](scripts/plex_p7_benchmark.py) · [Comparison](scripts/plex_p7_compare.py) |
-| Sandbox | [Trusted transport](scripts/plex_p7_sandbox.py) · [Regression tests](scripts/test_plex_p7_sandbox.py) |
+| Evaluation | [Benchmark](scripts/plex_p7_benchmark.py) · [Comparison](scripts/plex_p7_compare.py) · [Scorer](scripts/plex_p7_report.py) · [Offline review](scripts/plex_p7_review.py) |
+| Sandbox | [Transport](scripts/plex_p7_sandbox.py) · [Restricted judge](scripts/plex_p7_judge.py) · [Regression tests](scripts/test_plex_p7_sandbox.py) |
 | Adapter tests | [Validation](scripts/test_plex_p7_adapter.py) · [Comparison tests](scripts/test_plex_p7_compare.py) |
 
-All measured P7 results above are owner-reported and revision-specific, not independently reproduced in this documentation update. Historical ledger entries describing an unmerged draft are superseded by the final [PR #239 closeout](https://github.com/keepithandy/plex-nano/pull/239).
+The earlier training and pilot history is owner-reported. The new comparison was run locally on the same machine. Historical ledger entries describing an unmerged draft are superseded by the final [PR #239 closeout](https://github.com/keepithandy/plex-nano/pull/239).
 
 ---
 

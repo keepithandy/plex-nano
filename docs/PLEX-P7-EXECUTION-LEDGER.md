@@ -1,5 +1,88 @@
 # Plex 7B — execution ledger and continuation contract
 
+## Continuation after #239 · December 25
+
+The research branch below was merged in #239. Its operating notes and commands are historical.
+The current comparison uses the base and the five predeclared checkpoints (10, 30, 50, 90, 100).
+The training report, ten local checkpoint directories and those five weight digests were
+checked in Ubuntu. All 15 original sandbox tests passed on master `14a0ea9`.
+The existing pilot CLI completed 48 responses with EOS on every response. No optimizer ran.
+
+The new public development set `benchmarks/p7/development-001.json` contains 25 generation,
+30 bug-fix, 25 exact-edit and 20 multi-file tasks. The prompts, references and edge cases
+were authored for this comparison after training. Only the prompts go into generation.
+The public cases are for diagnosis. Independent review, semantic overlap review and any
+release decision remain open. Keep these cases out of training. The final holdout stays closed.
+
+- Frozen SHA-256 `a945568ec52d704ba69f0b939344b748f283f1014f89bef59daf00277a3187da`
+- The five recorded adapters shared the same local config bytes, SHA-256
+  `aae627a7a60cfc4f66ff4432082fdd833dabb6e9243ecf7a608918498299286f`.
+  The new `--experiment-001` option checks those bytes, adapter weights and training data identity.
+- The four suite tests and four comparison tests passed locally before generation.
+  They check exact overlap and structure. Functional assertions are a separate step.
+
+### PR #240 · restricted functional checks
+
+At generation revision `7c1aae9`, an offline 600-response run was started with the frozen
+suite. The scorer is a separate CPU process. It validates the full report and invokes
+only the trusted judge in Bubblewrap. The judge installs a default-deny syscall filter
+before parsing candidate data. A restricted single-function AST can run with selected
+built-ins. Expected values stay in the parent. No chat or workspace code is executed.
+
+Ubuntu WSL passed all 60 P7 tests including the original 15 isolation regressions.
+All 100 authored references passed and all 30 supplied buggy inputs failed their tests.
+The filter denied the trusted process, thread, network and file probes on this host.
+This is bounded experimental evaluation, with no independent security audit.
+The scoring step must retain unsupported results and infrastructure errors separately.
+
+### Data separation and PowerShell verification
+
+The Windows entry point `scripts/Invoke-Plex7BEvaluation.ps1` passed 62 local tests
+and reproduced the eight-case pilot scores from a saved raw report. Its default mode
+checks data and runs tests only. The trainer checks both splits for normalized prompt
+matches and Python syntax matches with public reference sources, including individual
+files inside JSON answers. It hashes the same bytes it validates. The historical
+20/4 run and the seed 8/2 both passed the data-only check with no model imports.
+Paraphrases and semantically equivalent rewrites still require review.
+
+GitHub's Ubuntu 24.04 job could not initialize the sandbox. The Ubuntu 26.04 job
+at `f9bb4fe` passed the same isolation tests with a separate startup diagnostic.
+No runner security settings were relaxed.
+
+### Development comparison and follow-up hypothesis
+
+First full run, generation `7c1aae9`, scoring `fa69157`. All six candidates completed
+100 responses each. The base passed 86 functional checks, followed by 83, 73, 74,
+72 and 72 at the five recorded steps. The base passed 13/20 multi-file tasks and
+step 100 passed 2/20. Generated maps sometimes combined separate files into one value.
+
+The follow-up `file-map-v1` is an exploratory test conceived after seeing these failures.
+Compare the same 20 multi-file tasks on the same six candidates, changing only the system
+instruction. Require one key per changed file, no embedded headers and one terminal newline.
+Compare functional passes, exact source, file-set errors, raw format and duration against
+the original 20-case slice. Never pool these 120 responses with the first 600.
+Keep this variant opt-in regardless of the result. No training or default changes.
+
+### PR #240 · local results and next step
+
+The PowerShell command completed all 120 follow-up responses at `547f3cb`. The six
+functional scores on 20 tasks were 16, 12, 8, 8, 8 and 8. The base gained three
+without losing a previous pass. Its exact-source score remained 2/20. See
+[the measured results](../benchmarks/p7/development-001-results.md) for both runs,
+timings, failure examples and raw report digests. The final local PowerShell check
+passed 65 tests. The existing protocol, chat and workspace smoke scripts passed
+5, 8 and 8 tests respectively. The read-only HTML reviewer binds responses to the
+raw digest and presents model answers as escaped text.
+
+**Next action** is an independent review of cases and a fresh file-boundary test
+before new data or training. Keep the existing checkpoints, default base and
+sealed holdout unchanged. Use the [current PowerShell guide](PLEX-P7-EVALUATION.md)
+instead of the historical #239 commands below.
+
+---
+
+# Historical notes from PR #239
+
 ## Mission and boundaries
 Build one specialized local coding model, using an existing open-weight foundation and adapter training rather than restarting scratch pretraining. Preserve the original 27.6M and 600.4M research, checkpoints, legacy CLI and master roadmap. Qwen2.5-Coder-7B-Instruct is the working experimental foundation, not a proven winner of the candidate comparison. Owner has requested restarting training; experimental adaptation is authorized, production promotion and merge are not. Keep this PR draft on its existing branch. No automatic repository discovery, code execution from chat, file overwrites or training on benchmark answers.
 

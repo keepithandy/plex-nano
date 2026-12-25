@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch
 from plex_p7_compare import compare, MODEL, REVISION, ResidentComparison
+from plex_p7_benchmark import FILE_MAP_INSTRUCTION
 
 class Fake:
     def __init__(self):
@@ -17,6 +18,21 @@ class Fake:
                 "stop": "eos", "text": '{"a":"x = 1"}'}
 
 class ComparisonTests(unittest.TestCase):
+    def test_file_map_probe_changes_only_the_system_instruction(self):
+        case = {"id": "a", "category": "multifile", "entry": "json",
+                "prompt": "change these files", "expected": {"a": "answer_key = 1"}}
+        standard, probe = Fake(), Fake()
+        compare(standard, [case], [], lambda _: None, {})
+        compare(probe, [case], [(10, "path")], lambda _: None, {10: {"step": 10}},
+                file_map_probe=True)
+        original, limit = standard.calls[0]
+        for messages, budget in probe.calls:
+            self.assertEqual(limit, budget)
+            self.assertEqual(messages[1:], original[1:])
+            self.assertNotEqual(messages[0], original[0])
+            self.assertEqual(messages[0]["content"], FILE_MAP_INSTRUCTION)
+            self.assertNotIn("answer_key", str(messages))
+
     def test_candidates_and_identical_prompts(self):
         client = Fake()
         rows = []

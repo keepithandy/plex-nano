@@ -11,6 +11,16 @@ from plex_p7_client import Client
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "benchmarks/p7/pilot.json"
 
+# Post-hoc development probe. No filenames, answers or counts from the oracle.
+FILE_MAP_INSTRUCTION = (
+    "Return one JSON object and nothing else. Give each changed file its own key, "
+    "spelled exactly as in the request. Omit unchanged files. Each value must be "
+    "a JSON string containing only that file's complete updated Python source. "
+    "Never put a filename header or another file's code inside a value. Preserve "
+    "all unrelated text. Encode each newline as \\n and end each file with exactly "
+    "one newline. No Markdown."
+)
+
 def score(case, result):
     if result.get("stop") != "eos":
         return "incomplete"
@@ -58,11 +68,12 @@ def refined_score(case, result):
         return {"format": "fail", "structural": "fail"}
 
 
-def run(client, cases):
+def run(client, cases, *, file_map_probe=False):
     for case in cases:
         instruction = "Return only complete Python source, without Markdown or explanation."
         if case["entry"] == "json":
-            instruction = "Return only the requested JSON object, without Markdown."
+            instruction = (FILE_MAP_INSTRUCTION if file_map_probe
+                           else "Return only the requested JSON object, without Markdown.")
         result = client.generate([
             {"role": "system", "content": instruction},
             {"role": "user", "content": case["prompt"]},
