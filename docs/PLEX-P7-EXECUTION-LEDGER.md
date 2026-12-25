@@ -24,12 +24,12 @@ Status terms: committed = source exists in branch; verified = owner reported act
 | Refined scoring | 9aef9d5 | verified local run |
 | Baseline evidence | benchmarks/p7/baseline-001.md, 59c9335 | committed; raw JSONL local only |
 | P7-01.6.2 functional evaluator and 100 cases | no implementation commit yet | pending, already approved |
-| P7-TRAIN-01 | owner requested training restart | experimental direction approved; no script, dataset or adapter yet |
+| P7-TRAIN-01 | owner requested training restart | trainer committed; owner reports 100-step experiment complete; evaluation pending |
 
 ## Local environment and reproducibility
 Windows PowerShell, Ubuntu WSL2, clone ~/plex-7b, branch research/p7-01-foundation-benchmarks. Isolated .venv-p7 Python 3.12.16; system Python 3.14.4. RTX 4080 SUPER 16376 MiB reported by nvidia-smi, torch 2.11.0+cu128, transformers 5.27.1, PEFT 0.22.0, bitsandbytes 0.51.0 (owner installation reports). GCC/G++ installed after Triton failed to find compiler. CUDA matrix multiplication succeeded. Model cached locally, pinned c03e6d358207e414f1eca0bb1891e29f1db0e242; NF4 double quant BF16, inference context 4096, output cap 1024. No automatic model downloads. Local dependency freeze p7-environment.local.txt is untracked; do not commit caches, weights or generated artifacts by default.
 
-Latest pretraining check: uv pip check 71 packages compatible, 1704 MiB GPU used, 35 C, 7% utilization. BF16 capability/import check still awaiting successful output; first command failed due PowerShell nested quoting, not a Python failure. Use PowerShell here-string piped to WSL Python for inline code. Direct launch: wsl -d Ubuntu -- bash /home/quali/plex-7b/scripts/start-plex7b.sh /home/quali/plex-7b. Owner configured PowerShell plex function; this is local profile behavior, not proof of npm installation.
+Latest pretraining check: uv pip check 71 packages compatible, 1704 MiB GPU used, 35 C, 7% utilization. BF16 capability/import subsequently verified by owner (see evidence below); first command failed due PowerShell nested quoting, not a Python failure. Use PowerShell here-string piped to WSL Python for inline code. Direct launch: wsl -d Ubuntu -- bash /home/quali/plex-7b/scripts/start-plex7b.sh /home/quali/plex-7b. Owner configured PowerShell plex function; this is local profile behavior, not proof of npm installation.
 
 ## Dashboard implementation and outstanding defects
 Worker loads one model once, native chat template, greedy decoding, bounded context, streaming deltas, request IDs, health/diagnostics, cancellation and shutdown. Client uses private subprocess pipes; no network listener. Conversation keeps bounded history and evicts oldest turns on context overflow. Workspace accepts supplied code only, proposes complete source as JSON, displays diff, explicit accept/reject/undo, exclusive save-as, UTF8 BOM/CRLF preservation. No auto execution. Owner verified 5 protocol + 8 chat + 8 workspace tests; earlier legacy 9 + 16 passed (46 total across runs, not a fresh all-suite result). Live two-turn chat ~44 tok/s and correct subtraction-to-addition diff. Known defects: Ctrl+C during paste can kill worker and cause broken pipe; investigate process-group isolation and regression tests. PowerShell wrapper HOME resolution failed; direct WSL launcher works. Package manifest and npm install/build not verified. Workspace full-source JSON output limit constrains large edits; no multi-file workspace yet. Model switching registry and full research controls incomplete. Preserve these as separate maintenance tasks, not reasons to repeatedly re-run setup.
@@ -54,4 +54,27 @@ Owner explicitly requested training again. Initial plan is conservative and prov
 P7-01.7 GPU evaluations; P7-01.8–01.9 candidate comparison and recommendation; P7-02 final foundation decision; P7-03 scalable curated data; P7-04 iterative QLoRA; P7-05 regression evaluation and promotion. Dashboard maintenance and packaging proceed without changing the research archive. No merge until explicit owner approval.
 
 ## Operating contract for future sessions
-Read this ledger, PR head and relevant source before changing anything. Keep one active next action. Owner handles local PowerShell, assistant handles GitHub implementation. Do not ask for repeated approvals on already approved milestones. Do not end with a promise of background work: either commit concrete work, report an actual blocker, or give the next local command. Every update must state changed files/commit, verified vs pending tests, limitations, and next action. Update this ledger after each milestone. Avoid nested PowerShell quoting. Do not claim tests ran without evidence. Current immediate action: obtain successful CUDA/BF16/import output using the here-string command; then implement training dataset/trainer and smoke tests, while retaining the outstanding evaluator as a parallel prerequisite for meaningful promotion. No training has started.
+Read this ledger, PR head and relevant source before changing anything. Keep one active next action. Owner handles local PowerShell, assistant handles GitHub implementation. Do not ask for repeated approvals on already approved milestones. Do not end with a promise of background work: either commit concrete work, report an actual blocker, or give the next local command. Every update must state changed files/commit, verified vs pending tests, limitations, and next action. Update this ledger after each milestone. Avoid nested PowerShell quoting. Do not claim tests ran without evidence. Current immediate action: P7-TRAIN-01.6, already approved; see evidence below.
+
+## P7-TRAIN-01.6.1 — Owner-reported 100-step experiment (2026-12-24 local)
+Training engine: 0762f6665a98283bc528c9b32096c4fac266cd73. Pinned Qwen/Qwen2.5-Coder-7B-Instruct revision c03e6d358207e414f1eca0bb1891e29f1db0e242. Dataset SHA-256 67a18bfa6e995017a9d40c37c2f75a694b4b47210c8126ab733990f88aec353e. NF4 double quant/BF16, rank 16, alpha 32, dropout .05, 40,370,176 trainable parameters, context 1024, microbatch 1, accumulation 16, AdamW LR 0.0001, seed 42, 20 train/4 dev, 1600 presentations. Owner reports resume 2→3 and 3→100, not uninterrupted equivalence.
+
+| Step | Train loss | Mean dev loss (approx.) |
+|---|---:|---:|
+| 1 | 0.347924 | 0.428297 |
+| 2 | 0.538036 | 0.335187 |
+| 3 | 0.253057 | 0.226006 |
+| 10 | 0.049325 | 0.062497 |
+| 20 | 0.001847 | 0.040362 |
+| 30 | 0.000141 | 0.034623 |
+| 40 | 0.00005177 | 0.032004 |
+| 50 | 0.00001758 | 0.031232 |
+| 60 | 0.00001158 | 0.031292 |
+| 70 | 0.0000136 | 0.032105 |
+| 80 | 0.00001448 | 0.031152 |
+| 90 | 0.00000932 | 0.031001 |
+| 100 | 0.00000821 | 0.031253 |
+
+Final dev losses: 0.12489199638366699, 0.00010647231101756915, 0.000008694629286765121, 0.000005979077741358196. Reload loss 0.12489199638366699; gradient norm 0.00016190935275517404; peak reserved 10456399872 bytes; steps 4–100 duration 436.415094362 s. Local root /home/quali/plex-p7-training-1798172088; final adapter under adapter/, full report report.json, checkpoints checkpoint-0010 through checkpoint-0100 at intervals of ten, each with adapter/ and recovery state. Preserve all. Full report not independently inspected. Near-zero training loss suggests memorization; dev plateau around steps 30–50; step 90 slightly better than 100. No coding improvement or production acceptance established.
+
+Next: explicit local-only adapter loading and compatibility tests, then comparative runner, fail-closed functional evaluator, unseen holdout, local GPU evaluation and selection. No promotion or merge.
