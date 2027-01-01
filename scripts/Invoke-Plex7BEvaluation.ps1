@@ -11,6 +11,8 @@
     .\scripts\Invoke-Plex7BEvaluation.ps1 -CheckpointRoot /home/me/run -Suite pilot
 .EXAMPLE
     .\scripts\Invoke-Plex7BEvaluation.ps1 -Rescore /home/me/comparison.jsonl
+.EXAMPLE
+    .\scripts\Invoke-Plex7BEvaluation.ps1 -Experiment002 verify -RunDirectory /home/me/p7-002
 #>
 [CmdletBinding(DefaultParameterSetName='Check')]
 param(
@@ -23,6 +25,13 @@ param(
     [switch]$FileMapProbe,
     [Parameter(Mandatory, ParameterSetName='Score')]
     [string]$Rescore,
+    [Parameter(Mandatory, ParameterSetName='Experiment002')]
+    [ValidateSet('base', 'stage', 'review', 'verify')]
+    [string]$Experiment002,
+    [Parameter(Mandatory, ParameterSetName='Experiment002')]
+    [string]$RunDirectory,
+    [Parameter(ParameterSetName='Experiment002')]
+    [string]$Checkpoint,
     [string]$Distro = 'Ubuntu',
     [string]$PythonPath,
     [string]$OutputDirectory
@@ -36,7 +45,7 @@ if ($LASTEXITCODE -ne 0 -or -not $LinuxHome) { throw "Cannot resolve HOME for $D
 $LinuxHome = $LinuxHome.Trim().TrimEnd('/')
 if (-not $PythonPath) { $PythonPath = "$LinuxHome/plex-7b/.venv-p7/bin/python" }
 if (-not $OutputDirectory) { $OutputDirectory = $LinuxHome }
-foreach ($Path in @($PythonPath, $CheckpointRoot, $Rescore, $OutputDirectory)) {
+foreach ($Path in @($PythonPath, $CheckpointRoot, $Rescore, $OutputDirectory, $RunDirectory, $Checkpoint)) {
     if ($Path -and -not $Path.StartsWith('/')) { throw "Expected an absolute WSL path: $Path" }
 }
 
@@ -48,12 +57,24 @@ function Invoke-PlexEvaluationPython {
 
 Push-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 try {
+    if ($PSCmdlet.ParameterSetName -eq 'Experiment002') {
+        if (($Experiment002 -eq 'stage') -ne [bool]$Checkpoint) {
+            throw 'Provide -Checkpoint for experiment 002 stage only.'
+        }
+        $Arguments002 = @('scripts/plex_p7_eval_002.py', $Experiment002.ToLowerInvariant(), '--run', $RunDirectory)
+        if ($Checkpoint) { $Arguments002 += @('--checkpoint', $Checkpoint) }
+        Invoke-PlexEvaluationPython $Arguments002
+        return
+    }
     $OutputStem = $OutputDirectory.TrimEnd('/') + '/plex-p7-' + [guid]::NewGuid().ToString('N')
     if ($PSCmdlet.ParameterSetName -ne 'Score') {
         Invoke-PlexEvaluationPython @('-S', 'scripts/plex_p7_train.py', '--check-data',
             '--dataset', 'training/p7/expanded-001.json')
         Invoke-PlexEvaluationPython @('-m', 'unittest', 'discover', '-s', 'scripts', '-p', 'test_plex_p7_*.py', '-f')
-        if ($PSCmdlet.ParameterSetName -eq 'Check') { return }
+        if ($PSCmdlet.ParameterSetName -eq 'Check') {
+            Invoke-PlexEvaluationPython @('-S', 'scripts/plex_p7_prepare_002.py')
+            return
+        }
         $Rescore = "$OutputStem.jsonl"
         Write-Host "Collecting $Suite responses in $Rescore"
         $CompareArguments = @('scripts/plex_p7_compare.py', '--experiment-001',

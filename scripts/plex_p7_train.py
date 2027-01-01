@@ -87,6 +87,10 @@ def main():
         parser.error("checkpoint interval must be positive")
     identity = {"model": MODEL, "revision": REVISION, "dataset_sha256": digest,
                 "seed": 42, "rank": 16, "context": 1024, "accumulation": 16, "lr": 1e-4}
+    from plex_p7_stage_002 import TRAIN_SHA, snapshot, trainer_hash
+    receipt = None
+    if digest == TRAIN_SHA:
+        receipt = dict(trainer=trainer_hash(), parent=snapshot(args.resume) if args.resume else None)
     previous = None
     if args.resume:
         previous = json.loads((args.resume / "state.json").read_text())
@@ -193,6 +197,9 @@ def main():
         "trainable_parameters": sum(p.numel() for n,p in params), "train_tokens": sum(len(x[0]) for x in train),
         "metrics": metrics, "validation_loss": validation, "reload_loss": reload_loss,
         "peak_reserved_bytes": torch.cuda.max_memory_reserved(), "seconds": time.monotonic()-start}
+    if receipt is not None:
+        receipt["checkpoint"] = snapshot(args.output / f"checkpoint-{args.steps:04d}")
+        report["experiment_002"] = receipt
     (args.output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report), flush=True)
 

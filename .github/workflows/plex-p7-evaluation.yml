@@ -5,6 +5,7 @@ on:
       - ".github/workflows/plex-p7-evaluation.yml"
       - ".gitattributes"
       - "benchmarks/p7/**"
+      - "docs/PLEX-P7-002-TRAINING-PLAN.md"
       - "training/p7/*.json"
       - "scripts/*plex_p7*.py"
       - "scripts/Invoke-Plex7BEvaluation.ps1"
@@ -29,6 +30,7 @@ jobs:
         run: >
           python -B -m unittest -v
           test_plex_p7_compare test_plex_p7_suite test_plex_p7_report
+          test_plex_p7_prepare_002 test_plex_p7_eval_002
           test_plex_p7_sandbox.SandboxUnitTests
           test_plex_p7_judge.JudgePolicyTests
           test_plex_p7_functional.ProtocolTests
