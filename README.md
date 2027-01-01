@@ -158,6 +158,8 @@ Multi-file edits accounted for 11 of the 14 net passes lost between the base and
 
 See [full results and regression analysis](benchmarks/p7/development-001-results.md) and the [PowerShell evaluation guide](docs/PLEX-P7-EVALUATION.md). From this Windows checkout, `.\scripts\Invoke-Plex7BEvaluation.ps1` checks data and runs tests in the existing Ubuntu environment without training.
 
+[Experiment 002](benchmarks/p7/experiment-002-results.md) stopped at step 4 under its [predeclared rules](docs/PLEX-P7-002-TRAINING-PLAN.md). Steps 1 and 2 matched the base at 86/100. Step 4 scored 85/100, losing two base passes and gaining one. The [staged evaluator](docs/PLEX-P7-EVALUATION.md#experiment-002) reproduced the stop on replay. The base remains the default.
+
 ### Verification and safety boundaries
 
 | Capability | Evidence status |

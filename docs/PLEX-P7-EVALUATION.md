@@ -1,4 +1,48 @@
-# Reproduce the Plex 7B comparison
+# Evaluate Plex 7B adapters
+
+## Experiment 002
+
+The [002 evaluator](../scripts/plex_p7_eval_002.py) follows the [staged plan](PLEX-P7-002-TRAINING-PLAN.md). Its decisions control which comparison may run next. It never starts the trainer, merges adapters or changes the default model. Training authorization is separate. For the historical six-candidate comparison, see [experiment 001](#experiment-001).
+
+From the Windows checkout, use the existing Ubuntu environment. The no-argument command checks offline data and tests without generating responses. For collection choose a **new** private directory under an existing WSL parent. Example paths below must be replaced with the actual Linux paths. Run each action separately.
+
+| Action | When to use it |
+|---|---|
+| `base` | Collect the standard base on 100 development tasks and the prompt-only control on the 20 file maps. Requires GPU inference. |
+| `stage` | After a separately authorized training stage, supply its numbered checkpoint directory. Collect the same 120 responses for that adapter. |
+| `verify` | Replay the recorded comparisons with the isolated judge and recompute decisions without model inference. |
+| `review` | Only after a `review` decision. Collect 35 standard and 15 alternate responses each for the base and locked adapter, once. Requires GPU inference. |
+
+```powershell
+.\scripts\Invoke-Plex7BEvaluation.ps1
+$run = '/home/me/p7-002-eval'
+.\scripts\Invoke-Plex7BEvaluation.ps1 -Experiment002 base -RunDirectory $run
+```
+
+After a stage has been trained separately, pass the actual checkpoint path. Later checkpoints may be in different output directories.
+
+```powershell
+.\scripts\Invoke-Plex7BEvaluation.ps1 -Experiment002 stage -RunDirectory $run -Checkpoint /home/me/stage-1/checkpoint-0001
+.\scripts\Invoke-Plex7BEvaluation.ps1 -Experiment002 verify -RunDirectory $run
+```
+
+Only when the decision locks an eligible checkpoint, use the one-time comparison.
+
+```powershell
+.\scripts\Invoke-Plex7BEvaluation.ps1 -Experiment002 review -RunDirectory $run
+```
+
+Under Ubuntu the equivalent entry point is `~/plex-7b/.venv-p7/bin/python -B scripts/plex_p7_eval_002.py verify --run /home/me/p7-002-eval`. Substitute the action and add `--checkpoint` only for a stage.
+
+### Interpreting a run
+
+- `stage` gives the next allowed cumulative step among 1, 2, 4, 8, 12 and 16. The evaluator checks the sequence and previous decisions. It does not prevent someone from invoking the standalone trainer independently.
+- `reject` ends the run on a hard regression. `retain-base` ends it on insufficient headroom, exhausted patience, the step limit or a failed review. `review` locks one step and weight digest. `manual-inspection` requires examining all changed outcomes and file edits for unintended changes before opt-in consideration.
+- The manifest pins the run ID, input and protocol hashes, code files and package versions. Each JSONL includes the previous record digest, exact messages, hardware diagnostics and raw outputs. Each score file includes the raw digest, per-case grades, paired gains and losses, new filename errors and the decision. The alternate summary's functional denominator covers only file maps. Its `combined_passes` reuses the standard non-map outcomes. Misplaced functions are flagged by name. Inspect semantic swaps manually.
+- Keep the original stage directories and frozen environment available for replay. The trainer emits an `experiment_002` receipt only for the exact expanded-002 digest. The evaluator checks the sibling final adapter, report, checkpoint state, configuration, parent hashes and cumulative metrics. It hashes optimizer files without deserializing them. Use trusted local runs only. These consistency checks cannot authenticate a fully rewritten history.
+- On an error, pause. If raw collection finished but scoring failed, correct the judge issue and run `verify` to complete the missing last score. Partial raw files, modified scores and out-of-order stages block progression. Preserve incomplete artifacts for diagnosis. Do not regenerate review tasks to seek another result.
+
+## Experiment 001
 
 [Results and case analysis](../benchmarks/p7/development-001-results.md) · [100 development tasks](../benchmarks/p7/development-001.json) · [Experiment history](PLEX-P7-EXECUTION-LEDGER.md)
 
@@ -81,6 +125,8 @@ The fixed judge receives only source, a function name and arguments. Bubblewrap 
 The judge accepts a single restricted Python function with selected built-ins and methods. It rejects imports, decorators, arbitrary attribute access, nested functions, annotations and other unsupported constructs. It builds only that function from the validated syntax tree. The parent compares returned values against expected values. Unsupported answers may be correct outside this subset. This experimental evaluator has no independent security audit. Never use it as a general execution service or connect it to chat.
 
 ## Before preparing the next run
+
+The [experiment 002 data review](PLEX-P7-002-DATA-REVIEW.md) records the expanded candidate, separate review cases and offline verification commands. The [proposed training plan](PLEX-P7-002-TRAINING-PLAN.md) describes the new checkpoint schedule and required evaluation support. Use `training/p7/expanded-002.json` to check that candidate. The command below reproduces the original experiment 001 data check.
 
 The trainer validates both splits and checks normalized prompts and Python syntax against public evaluation material. It also checks individual Python sources inside JSON answers. To run the same checks without importing the ML stack, creating an output directory or starting an optimizer, use the following command in the checkout.
 
