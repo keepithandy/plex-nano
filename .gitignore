@@ -3,6 +3,10 @@ dist/
 *.tgz
 .test-artifacts/
 benchmark-results/
+scripts/__pycache__/
+# Local P7 comparisons can contain absolute paths and raw model output.
+plex-p7-*.jsonl
+plex-p7-*.scores.json
 models/
 *.gguf
 .env

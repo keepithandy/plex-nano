@@ -1,0 +1,802 @@
+[
+  {
+    "id": "dev1-gen-01",
+    "category": "generation",
+    "prompt": "Write a Python function runs(s) that counts maximal runs of identical consecutive characters in a string, with zero for the empty string. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "runs",
+    "expected": [[[""],0],[["aaabbba"],3],[["☕☕"],1],[["abba"],3]],
+    "reference": "def runs(s):\n    return sum(i == 0 or c != s[i-1] for i, c in enumerate(s))\n"
+  },
+  {
+    "id": "dev1-gen-02",
+    "category": "generation",
+    "prompt": "Write a Python function odd_positions(items) that returns a list of elements at zero-based odd indices. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "odd_positions",
+    "expected": [[[[]],[]],[[[8]],[]],[[[0,7,2,3]],[7,3]],[[[1,1,1]],[1]]],
+    "reference": "def odd_positions(items):\n    return items[1::2]\n"
+  },
+  {
+    "id": "dev1-gen-03",
+    "category": "generation",
+    "prompt": "Write a Python function last_multiple(nums, d) that returns the last number divisible by positive integer d or None if there is none. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "last_multiple",
+    "expected": [[[[],3],null],[[[9,-3,2],3],-3],[[[7,0,2],5],0],[[[1,5],2],null]],
+    "reference": "def last_multiple(nums, d):\n    return next((n for n in reversed(nums) if n % d == 0), None)\n"
+  },
+  {
+    "id": "dev1-gen-04",
+    "category": "generation",
+    "prompt": "Write a Python function bookends(text) that returns the first and last characters joined together, duplicating a lone character and returning an empty string for empty input. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "bookends",
+    "expected": [[[""],""],[["b"],"bb"],[["aba"],"aa"],[[" hi!"]," !"]],
+    "reference": "def bookends(text):\n    return text[:1] + text[-1:]\n"
+  },
+  {
+    "id": "dev1-gen-05",
+    "category": "generation",
+    "prompt": "Write a Python function delta_series(xs) that returns a list of consecutive differences, later value minus earlier, for a list of integers. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "delta_series",
+    "expected": [[[[]],[]],[[[5]],[]],[[[5,1,1,-2]],[-4,0,-3]],[[[0,3]],[3]]],
+    "reference": "def delta_series(xs):\n    return [b - a for a, b in zip(xs, xs[1:])]\n"
+  },
+  {
+    "id": "dev1-gen-06",
+    "category": "generation",
+    "prompt": "Write a Python function mirror_words(s) that reverses each whitespace-delimited word without changing word order, joining them with single spaces. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "mirror_words",
+    "expected": [[[""],""],[[" abc  de\tf "],"cba ed f"],[["x! tea"],"!x aet"]],
+    "reference": "def mirror_words(s):\n    return ' '.join(word[::-1] for word in s.split())\n"
+  },
+  {
+    "id": "dev1-gen-07",
+    "category": "generation",
+    "prompt": "Write a Python function balance(moves) that returns the final position starting at zero, where R adds one, L subtracts one, and other characters are ignored. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "balance",
+    "expected": [[[""],0],[["RRLL"],0],[["LLr."],-2],[["RR_L"],1]],
+    "reference": "def balance(moves):\n    return moves.count('R') - moves.count('L')\n"
+  },
+  {
+    "id": "dev1-gen-08",
+    "category": "generation",
+    "prompt": "Write a Python function first_gap(xs) that returns the smallest positive integer missing from an unsorted list of integers. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "first_gap",
+    "expected": [[[[]],1],[[[2,3,0]],1],[[[3,-1,1,1,2]],4],[[[1,3]],2]],
+    "reference": "def first_gap(xs):\n    n = 1\n    while n in xs:\n        n += 1\n    return n\n"
+  },
+  {
+    "id": "dev1-gen-09",
+    "category": "generation",
+    "prompt": "Write a Python function drop_adjacent(xs) that returns a list with only the first element of each consecutive run of equal values. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "drop_adjacent",
+    "expected": [[[[]],[]],[[[1,1,2,1]],[1,2,1]],[[[null,null,2,null]],[null,2,null]]],
+    "reference": "def drop_adjacent(xs):\n    return [x for i, x in enumerate(xs) if i == 0 or x != xs[i-1]]\n"
+  },
+  {
+    "id": "dev1-gen-10",
+    "category": "generation",
+    "prompt": "Write a Python function after_last(s, sep) that returns the substring after the last occurrence of nonempty separator sep or the whole string if absent. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "after_last",
+    "expected": [[["file","."],"file"],[["a::b::","::"],""],[["a.b.c","."],"c"],[["","."],""]],
+    "reference": "def after_last(s, sep):\n    return s.rsplit(sep, 1)[-1]\n"
+  },
+  {
+    "id": "dev1-gen-11",
+    "category": "generation",
+    "prompt": "Write a Python function wrap_minutes(minutes) that formats any integer number of minutes as a zero-padded 24-hour HH:MM string modulo one day. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "wrap_minutes",
+    "expected": [[[0],"00:00"],[[-1],"23:59"],[[1501],"01:01"],[[719],"11:59"]],
+    "reference": "def wrap_minutes(minutes):\n    return str(minutes // 60 % 24).zfill(2) + ':' + str(minutes % 60).zfill(2)\n"
+  },
+  {
+    "id": "dev1-gen-12",
+    "category": "generation",
+    "prompt": "Write a Python function sum_diagonal(grid) that sums the main diagonal of a square matrix of numbers, including an empty matrix. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "sum_diagonal",
+    "expected": [[[[]],0],[[[[2,10],[-3,1]]],3],[[[[-7]]],-7]],
+    "reference": "def sum_diagonal(grid):\n    return sum(row[i] for i, row in enumerate(grid))\n"
+  },
+  {
+    "id": "dev1-gen-13",
+    "category": "generation",
+    "prompt": "Write a Python function at_least_twice(xs) that returns a sorted list containing each integer occurring at least twice exactly once. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "at_least_twice",
+    "expected": [[[[]],[]],[[[3,3,3,2,1,2]],[2,3]],[[[1,3]],[]],[[[-1,0,-1]],[-1]]],
+    "reference": "def at_least_twice(xs):\n    return sorted({x for x in xs if xs.count(x) >= 2})\n"
+  },
+  {
+    "id": "dev1-gen-14",
+    "category": "generation",
+    "prompt": "Write a Python function pad_right(s, size, ch) that pads s on the right to at least size characters using a single-character string ch, without truncating. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "pad_right",
+    "expected": [[["ab",4,"."],"ab.."],[["test",2,"x"],"test"],[["",2,"0"],"00"],[["a",1,"b"],"a"]],
+    "reference": "def pad_right(s, size, ch):\n    return s.ljust(size, ch)\n"
+  },
+  {
+    "id": "dev1-gen-15",
+    "category": "generation",
+    "prompt": "Write a Python function north_steps(path) that returns the greatest height reached starting at zero, with U adding one and D subtracting one, including the starting height. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "north_steps",
+    "expected": [[[""],0],[["DD"],0],[["UUDD"],2],[["DUUU"],2]],
+    "reference": "def north_steps(path):\n    highest = height = 0\n    for c in path:\n        height += 1 if c == 'U' else -1\n        highest = max(height, highest)\n    return highest\n"
+  },
+  {
+    "id": "dev1-gen-16",
+    "category": "generation",
+    "prompt": "Write a Python function count_blank(lines) that counts strings that are empty or contain only whitespace. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "count_blank",
+    "expected": [[[[]],0],[[[""," ","\t"," a "]],3],[[["\n","x"]],1]],
+    "reference": "def count_blank(lines):\n    return sum(not s.strip() for s in lines)\n"
+  },
+  {
+    "id": "dev1-gen-17",
+    "category": "generation",
+    "prompt": "Write a Python function until_zero(xs) that returns the sum of integers strictly before the first zero, or the full sum when no zero occurs. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "until_zero",
+    "expected": [[[[]],0],[[[0,4]],0],[[[-2,3,0,10]],1],[[[3,4]],7]],
+    "reference": "def until_zero(xs):\n    return sum(xs[:xs.index(0)] if 0 in xs else xs)\n"
+  },
+  {
+    "id": "dev1-gen-18",
+    "category": "generation",
+    "prompt": "Write a Python function positions(s, ch) that returns a list of all zero-based positions of single character ch in string s. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "positions",
+    "expected": [[["","a"],[]],[["abbab","b"],[1,2,4]],[["AaA","A"],[0,2]]],
+    "reference": "def positions(s, ch):\n    return [i for i, x in enumerate(s) if x == ch]\n"
+  },
+  {
+    "id": "dev1-gen-19",
+    "category": "generation",
+    "prompt": "Write a Python function is_alternating(bits) that returns a bool indicating whether no two adjacent characters of a binary string are equal, true also for empty input. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "is_alternating",
+    "expected": [[[""],true],[["0"],true],[["1010"],true],[["1001"],false]],
+    "reference": "def is_alternating(bits):\n    return all(a != b for a, b in zip(bits, bits[1:]))\n"
+  },
+  {
+    "id": "dev1-gen-20",
+    "category": "generation",
+    "prompt": "Write a Python function hours_ceiling(seconds) that returns the integer number of whole hours needed to cover a nonnegative integer duration in seconds, rounding up. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "hours_ceiling",
+    "expected": [[[0],0],[[1],1],[[3600],1],[[3601],2],[[7200],2]],
+    "reference": "def hours_ceiling(seconds):\n    return (seconds + 3599) // 3600\n"
+  },
+  {
+    "id": "dev1-gen-21",
+    "category": "generation",
+    "prompt": "Write a Python function mask_middle(s) that replaces every character except the first and last with an asterisk, leaving strings shorter than three unchanged. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "mask_middle",
+    "expected": [[[""],""],[["a"],"a"],[["xy"],"xy"],[["hello"],"h***o"]],
+    "reference": "def mask_middle(s):\n    return s if len(s) < 3 else s[0] + '*' * (len(s) - 2) + s[-1]\n"
+  },
+  {
+    "id": "dev1-gen-22",
+    "category": "generation",
+    "prompt": "Write a Python function mismatch_count(a, b) that counts differing character positions in two strings, counting extra characters in the longer input as differences. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "mismatch_count",
+    "expected": [[["","abc"],3],[["a","a"],0],[["abc","ax"],2],[["ab","cd"],2]],
+    "reference": "def mismatch_count(a, b):\n    return abs(len(a)-len(b)) + sum(x != y for x, y in zip(a, b))\n"
+  },
+  {
+    "id": "dev1-gen-23",
+    "category": "generation",
+    "prompt": "Write a Python function prefix_totals(xs) that returns a list of running sums for a list of integers without including an extra initial zero. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "prefix_totals",
+    "expected": [[[[]],[]],[[[2,-3,0,4]],[2,-1,-1,3]],[[[0]],[0]]],
+    "reference": "def prefix_totals(xs):\n    out = []\n    total = 0\n    for n in xs:\n        total += n\n        out.append(total)\n    return out\n"
+  },
+  {
+    "id": "dev1-gen-24",
+    "category": "generation",
+    "prompt": "Write a Python function only_left(a, b) that returns elements of list a absent from list b, preserving order and repetitions. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "only_left",
+    "expected": [[[[],[1]],[]],[[[1,3,1,2],[3]],[1,1,2]],[[[0,7],[]],[0,7]]],
+    "reference": "def only_left(a, b):\n    return [x for x in a if x not in b]\n"
+  },
+  {
+    "id": "dev1-gen-25",
+    "category": "generation",
+    "prompt": "Write a Python function last_nonblank(lines) that returns the last non-blank string in a list with surrounding whitespace removed, or None if all are blank. Use one self-contained function with built-ins only. Avoid imports and input mutation.",
+    "entry": "last_nonblank",
+    "expected": [[[[]],null],[[["  ","\n"]],null],[[["a"," b ",""]],"b"],[[[" x "]],"x"]],
+    "reference": "def last_nonblank(lines):\n    return next((s.strip() for s in reversed(lines) if s.strip()), None)\n"
+  },
+  {
+    "id": "dev1-fix-01",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the last n items for n >= 0, with an empty list for zero. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef tail(xs, n):\n    return xs[-n:]\n",
+    "entry": "tail",
+    "expected": [[[[1,2],0],[]],[[[1,2,3],1],[3]],[[[2],5],[2]],[[[],2],[]]],
+    "reference": "def tail(xs, n):\n    return xs[-n:] if n else []\n"
+  },
+  {
+    "id": "dev1-fix-02",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Monday is 0 and Sunday is 6. Return True only for Saturday and Sunday. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef is_weekend(day):\n    return day > 5\n",
+    "entry": "is_weekend",
+    "expected": [[[0],false],[[4],false],[[5],true],[[6],true]],
+    "reference": "def is_weekend(day):\n    return day in (5, 6)\n"
+  },
+  {
+    "id": "dev1-fix-03",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the shorter string, preferring the first on a tie. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef shorter(a, b):\n    return a if len(a) < len(b) else b\n",
+    "entry": "shorter",
+    "expected": [[["ax","by"],"ax"],[["","x"],""],[["xyz","b"],"b"]],
+    "reference": "def shorter(a, b):\n    return a if len(a) <= len(b) else b\n"
+  },
+  {
+    "id": "dev1-fix-04",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the stored value even if falsy. Use fallback only for absent keys. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef pick(d, key, fallback):\n    return d.get(key) or fallback\n",
+    "entry": "pick",
+    "expected": [[[{"a":0},"a",3],0],[[{"x":null},"x",7],null],[[{},"n","z"],"z"],[[{"q":"yes"},"q","no"],"yes"]],
+    "reference": "def pick(d, key, fallback):\n    return d.get(key, fallback)\n"
+  },
+  {
+    "id": "dev1-fix-05",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Both nonnegative indices are inclusive. Return the selected list slice. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef window(xs, start, end):\n    return xs[start:end]\n",
+    "entry": "window",
+    "expected": [[[[4,5,6],1,1],[5]],[[[1,2,3],0,2],[1,2,3]],[[[],0,0],[]],[[[7,2,3],2,1],[]]],
+    "reference": "def window(xs, start, end):\n    return xs[start:end+1]\n"
+  },
+  {
+    "id": "dev1-fix-06",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the lower middle element of a nonempty list of any length. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef middle(xs):\n    return xs[len(xs)//2]\n",
+    "entry": "middle",
+    "expected": [[[[7]],7],[[[2,3]],2],[[[2,0,3]],0],[[[4,5,7,8]],5]],
+    "reference": "def middle(xs):\n    return xs[(len(xs)-1)//2]\n"
+  },
+  {
+    "id": "dev1-fix-07",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the product of all numbers, using 1 for the empty product. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef product(nums):\n    p = 0\n    for n in nums:\n        p *= n\n    return p\n",
+    "entry": "product",
+    "expected": [[[[]],1],[[[-2,4]],-8],[[[1,0,2]],0]],
+    "reference": "def product(nums):\n    p = 1\n    for n in nums:\n        p *= n\n    return p\n"
+  },
+  {
+    "id": "dev1-fix-08",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Remove exactly one pair of surrounding double quotes only when both ends are quoted and length is at least two. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef strip_quotes(s):\n    return s.strip('\"')\n",
+    "entry": "strip_quotes",
+    "expected": [[["\"\"x\"\""],"\"x\""],[["\"abc"],"\"abc"],[["\""],"\""],[["\"\""],""]],
+    "reference": "def strip_quotes(s):\n    return s[1:-1] if len(s) >= 2 and s[0] == s[-1] == '\"' else s\n"
+  },
+  {
+    "id": "dev1-fix-09",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return text before the first nonempty separator, or all of s when absent. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef left_of(s, sep):\n    return s[:s.find(sep)]\n",
+    "entry": "left_of",
+    "expected": [[["red",":"],"red"],[["a::b::c","::"],"a"],[["/x","/"],""],[["",","],""]],
+    "reference": "def left_of(s, sep):\n    return s.partition(sep)[0]\n"
+  },
+  {
+    "id": "dev1-fix-10",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return a boolean for whether every element is equal. Empty and singleton lists count as equal. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef all_equal(xs):\n    return len(set(xs)) == 1\n",
+    "entry": "all_equal",
+    "expected": [[[[]],true],[[[4]],true],[[[1,1]],true],[[[0,1]],false]],
+    "reference": "def all_equal(xs):\n    return len(set(xs)) <= 1\n"
+  },
+  {
+    "id": "dev1-fix-11",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the first index of integer zero, or -1 if absent. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef zero_index(xs):\n    return xs.index(0)\n",
+    "entry": "zero_index",
+    "expected": [[[[]],-1],[[[1,2]],-1],[[[1,0,0]],1],[[[0]],0]],
+    "reference": "def zero_index(xs):\n    return xs.index(0) if 0 in xs else -1\n"
+  },
+  {
+    "id": "dev1-fix-12",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Compute the integer number of unordered pairs of distinct objects among n objects. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef pair_count(n):\n    return n * (n + 1) // 2\n",
+    "entry": "pair_count",
+    "expected": [[[0],0],[[1],0],[[2],1],[[5],10]],
+    "reference": "def pair_count(n):\n    return n * (n - 1) // 2\n"
+  },
+  {
+    "id": "dev1-fix-13",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return a bool for whether integer n is a positive power of two, including 1. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef is_power_two(n):\n    return (n & (n - 1)) == 0\n",
+    "entry": "is_power_two",
+    "expected": [[[0],false],[[-2],false],[[1],true],[[7],false],[[16],true]],
+    "reference": "def is_power_two(n):\n    return n > 0 and (n & (n - 1)) == 0\n"
+  },
+  {
+    "id": "dev1-fix-14",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Count Unicode alphabetic characters only, excluding digits and punctuation. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef letter_count(s):\n    return sum(c.isalnum() for c in s)\n",
+    "entry": "letter_count",
+    "expected": [[[""],0],[["A9_é"],2],[["42"],0],[["Āxz!"],3]],
+    "reference": "def letter_count(s):\n    return sum(c.isalpha() for c in s)\n"
+  },
+  {
+    "id": "dev1-fix-15",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Remove duplicates from the list of integers while preserving first occurrence order. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef unique_in_order(xs):\n    return sorted(set(xs))\n",
+    "entry": "unique_in_order",
+    "expected": [[[[]],[]],[[[3,1,3,0]],[3,1,0]],[[[5,5]],[5]]],
+    "reference": "def unique_in_order(xs):\n    return [x for i, x in enumerate(xs) if x not in xs[:i]]\n"
+  },
+  {
+    "id": "dev1-fix-16",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the maximum integer or None for empty input. Handle entirely negative lists. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef max_or_none(xs):\n    return max([0] + xs)\n",
+    "entry": "max_or_none",
+    "expected": [[[[]],null],[[[-8,-3,-7]],-3],[[[0,1]],1],[[[0]],0]],
+    "reference": "def max_or_none(xs):\n    return max(xs) if xs else None\n"
+  },
+  {
+    "id": "dev1-fix-17",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Join the nonempty strings with a comma without trimming whitespace. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef join_nonempty(parts):\n    return ','.join(parts)\n",
+    "entry": "join_nonempty",
+    "expected": [[[[]],""],[[["","a","","b",""]],"a,b"],[[["a"," ","c"]],"a, ,c"]],
+    "reference": "def join_nonempty(parts):\n    return ','.join(p for p in parts if p)\n"
+  },
+  {
+    "id": "dev1-fix-18",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the Python remainder for nonzero b and None for zero b. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef safe_mod(a, b):\n    return a % b\n",
+    "entry": "safe_mod",
+    "expected": [[[4,0],null],[[-5,3],1],[[9,3],0],[[7,-4],-1]],
+    "reference": "def safe_mod(a, b):\n    return a % b if b else None\n"
+  },
+  {
+    "id": "dev1-fix-19",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Keep characters at indices 0, 2, 4 and so on of this string. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef every_other(s):\n    return s[1::2]\n",
+    "entry": "every_other",
+    "expected": [[[""],""],[["abcde"],"ace"],[["x"],"x"],[["xy"],"x"]],
+    "reference": "def every_other(s):\n    return s[::2]\n"
+  },
+  {
+    "id": "dev1-fix-20",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Use the Gregorian rule. Centuries are leap years only when divisible by 400. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef is_leap(year):\n    return year % 4 == 0\n",
+    "entry": "is_leap",
+    "expected": [[[1900],false],[[2000],true],[[2024],true],[[2023],false]],
+    "reference": "def is_leap(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n"
+  },
+  {
+    "id": "dev1-fix-21",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return at most limit characters from the start, treating negative limits as zero. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef crop(s, limit):\n    return s[:limit]\n",
+    "entry": "crop",
+    "expected": [[["abc",-1],""],[["abc",2],"ab"],[["a",4],"a"],[["x",0],""]],
+    "reference": "def crop(s, limit):\n    return s[:max(0, limit)]\n"
+  },
+  {
+    "id": "dev1-fix-22",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return True for nondecreasing order. Ties, empty and singleton lists are allowed. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef is_sorted(xs):\n    return all(a < b for a, b in zip(xs, xs[1:]))\n",
+    "entry": "is_sorted",
+    "expected": [[[[]],true],[[[1]],true],[[[1,2,2]],true],[[[2,1]],false]],
+    "reference": "def is_sorted(xs):\n    return all(a <= b for a, b in zip(xs, xs[1:]))\n"
+  },
+  {
+    "id": "dev1-fix-23",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return integer total cents, treating a quantity of zero as zero. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef price(cents, qty):\n    return cents * (qty or 1)\n",
+    "entry": "price",
+    "expected": [[[125,0],0],[[125,3],375],[[0,2],0]],
+    "reference": "def price(cents, qty):\n    return cents * qty\n"
+  },
+  {
+    "id": "dev1-fix-24",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the text after the last dot of a filename, or an empty string if there is no dot. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef ext(filename):\n    return filename.split('.')[-1]\n",
+    "entry": "ext",
+    "expected": [[["file"],""],[["site.min.js"],"js"],[["a."],""],[[".env"],"env"]],
+    "reference": "def ext(filename):\n    return filename.rpartition('.')[2] if '.' in filename else ''\n"
+  },
+  {
+    "id": "dev1-fix-25",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Replace only the first occurrence of a nonempty substring. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef replace_once(text, old, new):\n    return text.replace(old, new)\n",
+    "entry": "replace_once",
+    "expected": [[["aaaa","aa","X"],"Xaa"],[["ba","a","c"],"bc"],[["x","y","z"],"x"]],
+    "reference": "def replace_once(text, old, new):\n    return text.replace(old, new, 1)\n"
+  },
+  {
+    "id": "dev1-fix-26",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Sum the values at nonnegative column col, skipping rows without that column. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef sum_column(rows, col):\n    return sum(row[col] for row in rows)\n",
+    "entry": "sum_column",
+    "expected": [[[[],0],0],[[[[1,2],[],[3],[4,-5]],1],-3],[[[[3],[1]],0],4]],
+    "reference": "def sum_column(rows, col):\n    return sum(row[col] for row in rows if len(row) > col)\n"
+  },
+  {
+    "id": "dev1-fix-27",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the first truthy item, or None if there is none. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef first_truthy(xs):\n    return next(x for x in xs if x)\n",
+    "entry": "first_truthy",
+    "expected": [[[[]],null],[[[0,false,""]],null],[[[0,2,3]],2],[[["a",5]],"a"]],
+    "reference": "def first_truthy(xs):\n    return next((x for x in xs if x), None)\n"
+  },
+  {
+    "id": "dev1-fix-28",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return whether s ends with suffix. An empty suffix always matches. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef has_suffix(s, suffix):\n    return s[-len(suffix):] == suffix\n",
+    "entry": "has_suffix",
+    "expected": [[["abc",""],true],[["abc","bc"],true],[["ab","abc"],false],[["",""],true]],
+    "reference": "def has_suffix(s, suffix):\n    return s.endswith(suffix)\n"
+  },
+  {
+    "id": "dev1-fix-29",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return the number of nonzero entries, including negative numbers. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef nonzero_mean_denominator(values):\n    return sum(x > 0 for x in values)\n",
+    "entry": "nonzero_mean_denominator",
+    "expected": [[[[]],0],[[[-3,0,2]],2],[[[0,0]],0],[[[-1,-1]],2]],
+    "reference": "def nonzero_mean_denominator(values):\n    return sum(x != 0 for x in values)\n"
+  },
+  {
+    "id": "dev1-fix-30",
+    "category": "bugfix",
+    "prompt": "Fix this Python function. Return a list of all but the last element, including an empty result for empty input. Leave xs unchanged. Keep the signature. Use one self-contained function with built-ins only. Avoid imports and input mutation.\ndef pop_last_copy(xs):\n    xs.pop()\n    return xs\n",
+    "entry": "pop_last_copy",
+    "expected": [[[[]],[]],[[[1]],[]],[[[2,4,6]],[2,4]]],
+    "reference": "def pop_last_copy(xs):\n    return xs[:-1]\n"
+  },
+  {
+    "id": "dev1-edit-01",
+    "category": "edit",
+    "prompt": "Change only the fixed surcharge from 8 to 12. Preserve all other source exactly. Return the complete Python source.\ndef fee(total):\n    return total + 8\n",
+    "entry": "exact",
+    "expected": "def fee(total):\n    return total + 12\n",
+    "checks": {"name":"fee","vectors":[[[0],12],[[8],20],[[-5],7]]}
+  },
+  {
+    "id": "dev1-edit-02",
+    "category": "edit",
+    "prompt": "Exclude zero by changing only the comparison operator. Preserve all other source exactly. Return the complete Python source.\ndef visible(x):\n    return x >= 0\n",
+    "entry": "exact",
+    "expected": "def visible(x):\n    return x > 0\n",
+    "checks": {"name":"visible","vectors":[[[0],false],[[-1],false],[[1],true]]}
+  },
+  {
+    "id": "dev1-edit-03",
+    "category": "edit",
+    "prompt": "Apply 15 percent off instead of 10 by replacing 90 with 85. Preserve all other source exactly. Return the complete Python source.\ndef discount(cents):\n    return cents * 90 // 100\n",
+    "entry": "exact",
+    "expected": "def discount(cents):\n    return cents * 85 // 100\n",
+    "checks": {"name":"discount","vectors":[[[100],85],[[99],84],[[0],0]]}
+  },
+  {
+    "id": "dev1-edit-04",
+    "category": "edit",
+    "prompt": "Switch from lowercase to uppercase by replacing only the method name. Preserve all other source exactly. Return the complete Python source.\ndef render(label):\n    return label.lower()\n",
+    "entry": "exact",
+    "expected": "def render(label):\n    return label.upper()\n",
+    "checks": {"name":"render","vectors":[[["Ab"],"AB"],[[""],""],[["4x!"],"4X!"]]}
+  },
+  {
+    "id": "dev1-edit-05",
+    "category": "edit",
+    "prompt": "Use the final character instead of the first by changing only the index. Preserve all other source exactly. Return the complete Python source.\ndef final_code(s):\n    return s[0]\n",
+    "entry": "exact",
+    "expected": "def final_code(s):\n    return s[-1]\n",
+    "checks": {"name":"final_code","vectors":[[["abc"],"c"],[["9"],"9"],[["a!"],"!"]]}
+  },
+  {
+    "id": "dev1-edit-06",
+    "category": "edit",
+    "prompt": "Exclude the final entry instead of the first. Replace the slice with [:-1]. Preserve all other source exactly. Return the complete Python source.\ndef subtotal(prices):\n    return sum(prices[1:])\n",
+    "entry": "exact",
+    "expected": "def subtotal(prices):\n    return sum(prices[:-1])\n",
+    "checks": {"name":"subtotal","vectors":[[[[]],0],[[[3]],0],[[[1,9,4]],10]]}
+  },
+  {
+    "id": "dev1-edit-07",
+    "category": "edit",
+    "prompt": "Replace the literal 'Hello' with 'Welcome' in the return statement only. Keep the comment. Preserve all other source exactly. Return the complete Python source.\ndef line(name):\n    # Hello is the old greeting\n    return 'Hello' + ', ' + name\n",
+    "entry": "exact",
+    "expected": "def line(name):\n    # Hello is the old greeting\n    return 'Welcome' + ', ' + name\n",
+    "checks": {"name":"line","vectors":[[["Sam"],"Welcome, Sam"],[[""],"Welcome, "]]}
+  },
+  {
+    "id": "dev1-edit-08",
+    "category": "edit",
+    "prompt": "Change just the threshold from 10 to 20. Leave the multiplier alone. Preserve all other source exactly. Return the complete Python source.\ndef badge(count):\n    return count * 10 if count >= 10 else 0\n",
+    "entry": "exact",
+    "expected": "def badge(count):\n    return count * 10 if count >= 20 else 0\n",
+    "checks": {"name":"badge","vectors":[[[10],0],[[19],0],[[20],200]]}
+  },
+  {
+    "id": "dev1-edit-09",
+    "category": "edit",
+    "prompt": "Remove only trailing whitespace by changing strip to rstrip. Preserve all other source exactly. Return the complete Python source.\ndef safe_name(s):\n    return s.strip()\n",
+    "entry": "exact",
+    "expected": "def safe_name(s):\n    return s.rstrip()\n",
+    "checks": {"name":"safe_name","vectors":[[[" x "]," x"],[["\tx"],"\tx"],[[""],""]]}
+  },
+  {
+    "id": "dev1-edit-10",
+    "category": "edit",
+    "prompt": "Set the local block size to 16 instead of 8. Preserve all other source exactly. Return the complete Python source.\ndef chunks_needed(n):\n    size = 8\n    return (n + size - 1) // size\n",
+    "entry": "exact",
+    "expected": "def chunks_needed(n):\n    size = 16\n    return (n + size - 1) // size\n",
+    "checks": {"name":"chunks_needed","vectors":[[[0],0],[[9],1],[[16],1],[[17],2]]}
+  },
+  {
+    "id": "dev1-edit-11",
+    "category": "edit",
+    "prompt": "Add a None guard before the existing test using 'code is not None and '. Preserve all other source exactly. Return the complete Python source.\ndef code_valid(code):\n    return len(code) == 6\n",
+    "entry": "exact",
+    "expected": "def code_valid(code):\n    return code is not None and len(code) == 6\n",
+    "checks": {"name":"code_valid","vectors":[[[null],false],[["111111"],true],[["123"],false]]}
+  },
+  {
+    "id": "dev1-edit-12",
+    "category": "edit",
+    "prompt": "Split at the last slash instead of the first by changing split to rsplit. Preserve all other source exactly. Return the complete Python source.\ndef split_name(path):\n    return path.split('/', 1)\n",
+    "entry": "exact",
+    "expected": "def split_name(path):\n    return path.rsplit('/', 1)\n",
+    "checks": {"name":"split_name","vectors":[[["a/b/c"],["a/b","c"]],[["x"],["x"]],[["a/"],["a",""]]]}
+  },
+  {
+    "id": "dev1-edit-13",
+    "category": "edit",
+    "prompt": "Replace the addition operator with multiplication. Preserve all other source exactly. Return the complete Python source.\ndef capacity(rows, cols):\n    return rows + cols\n",
+    "entry": "exact",
+    "expected": "def capacity(rows, cols):\n    return rows * cols\n",
+    "checks": {"name":"capacity","vectors":[[[0,4],0],[[2,3],6],[[1,1],1]]}
+  },
+  {
+    "id": "dev1-edit-14",
+    "category": "edit",
+    "prompt": "Change max to min and leave the default unchanged. Preserve all other source exactly. Return the complete Python source.\ndef measure(words):\n    return max((len(w) for w in words), default=0)\n",
+    "entry": "exact",
+    "expected": "def measure(words):\n    return min((len(w) for w in words), default=0)\n",
+    "checks": {"name":"measure","vectors":[[[[]],0],[[["long","a"]],1],[[["xy","zz"]],2]]}
+  },
+  {
+    "id": "dev1-edit-15",
+    "category": "edit",
+    "prompt": "Replace only the literal 'guest' with 'reader'. Preserve all other source exactly. Return the complete Python source.\ndef is_public(role):\n    return role in ('guest', 'member')\n",
+    "entry": "exact",
+    "expected": "def is_public(role):\n    return role in ('reader', 'member')\n",
+    "checks": {"name":"is_public","vectors":[[["guest"],false],[["reader"],true],[["member"],true]]}
+  },
+  {
+    "id": "dev1-edit-16",
+    "category": "edit",
+    "prompt": "Change the width of zero padding from three to five. Preserve all other source exactly. Return the complete Python source.\ndef label_id(n):\n    return str(n).zfill(3)\n",
+    "entry": "exact",
+    "expected": "def label_id(n):\n    return str(n).zfill(5)\n",
+    "checks": {"name":"label_id","vectors":[[[0],"00000"],[[72],"00072"],[[123456],"123456"]]}
+  },
+  {
+    "id": "dev1-edit-17",
+    "category": "edit",
+    "prompt": "Switch from true division to floor division. Change only the operator. Preserve all other source exactly. Return the complete Python source.\ndef ratio(a, b):\n    return a / b\n",
+    "entry": "exact",
+    "expected": "def ratio(a, b):\n    return a // b\n",
+    "checks": {"name":"ratio","vectors":[[[5,2],2],[[-5,2],-3],[[6,3],2]]}
+  },
+  {
+    "id": "dev1-edit-18",
+    "category": "edit",
+    "prompt": "Require all flags instead of any. Replace only the builtin name. Preserve all other source exactly. Return the complete Python source.\ndef active(flags):\n    return any(flags)\n",
+    "entry": "exact",
+    "expected": "def active(flags):\n    return all(flags)\n",
+    "checks": {"name":"active","vectors":[[[[]],true],[[[true,false]],false],[[[true]],true]]}
+  },
+  {
+    "id": "dev1-edit-19",
+    "category": "edit",
+    "prompt": "Replace tabs with four spaces instead of two. Change only the second string literal. Preserve all other source exactly. Return the complete Python source.\ndef expand(text):\n    return text.replace('\\t', '  ')\n",
+    "entry": "exact",
+    "expected": "def expand(text):\n    return text.replace('\\t', '    ')\n",
+    "checks": {"name":"expand","vectors":[[["\t"],"    "],[["a\tb"],"a    b"],[[" "]," "]]}
+  },
+  {
+    "id": "dev1-edit-20",
+    "category": "edit",
+    "prompt": "Inline the temporary variable by replacing the body with exactly 'return x * 3'. Preserve all other source exactly. Return the complete Python source.\ndef triple(x):\n    value = x * 3\n    return value\n",
+    "entry": "exact",
+    "expected": "def triple(x):\n    return x * 3\n",
+    "checks": {"name":"triple","vectors":[[[0],0],[[-2],-6],[[7],21]]}
+  },
+  {
+    "id": "dev1-edit-21",
+    "category": "edit",
+    "prompt": "Reverse the sort order by changing the reverse flag only. Preserve all other source exactly. Return the complete Python source.\ndef ceilings(xs):\n    return sorted(xs, reverse=False)\n",
+    "entry": "exact",
+    "expected": "def ceilings(xs):\n    return sorted(xs, reverse=True)\n",
+    "checks": {"name":"ceilings","vectors":[[[[]],[]],[[[1,-3,2]],[2,1,-3]],[[[5,5]],[5,5]]]}
+  },
+  {
+    "id": "dev1-edit-22",
+    "category": "edit",
+    "prompt": "Swap the two operands of subtraction. Leave the comment unchanged. Preserve all other source exactly. Return the complete Python source.\ndef manual(a, b):\n    # Difference\n    return a - b\n",
+    "entry": "exact",
+    "expected": "def manual(a, b):\n    # Difference\n    return b - a\n",
+    "checks": {"name":"manual","vectors":[[[1,4],3],[[7,2],-5],[[0,0],0]]}
+  },
+  {
+    "id": "dev1-edit-23",
+    "category": "edit",
+    "prompt": "Change only the default value from 'n/a' to None. Keep the lookup key. Preserve all other source exactly. Return the complete Python source.\ndef find_key(d):\n    return d.get('status', 'n/a')\n",
+    "entry": "exact",
+    "expected": "def find_key(d):\n    return d.get('status', None)\n",
+    "checks": {"name":"find_key","vectors":[[[{}],null],[[{"status":"ok"}],"ok"],[[{"status":""}],""]]}
+  },
+  {
+    "id": "dev1-edit-24",
+    "category": "edit",
+    "prompt": "Swap the result strings in the conditional expression. Do not invert the condition. Preserve all other source exactly. Return the complete Python source.\ndef format_mode(test):\n    return 'live' if test else 'dry'\n",
+    "entry": "exact",
+    "expected": "def format_mode(test):\n    return 'dry' if test else 'live'\n",
+    "checks": {"name":"format_mode","vectors":[[[true],"dry"],[[false],"live"]]}
+  },
+  {
+    "id": "dev1-edit-25",
+    "category": "edit",
+    "prompt": "Change only the slice to select the first three characters instead of the last three. Preserve all other source exactly. Return the complete Python source.\ndef edge(s):\n    return s[-3:]\n",
+    "entry": "exact",
+    "expected": "def edge(s):\n    return s[:3]\n",
+    "checks": {"name":"edge","vectors":[[["abcdef"],"abc"],[["x"],"x"],[[""],""]]}
+  },
+  {
+    "id": "dev1-multi-01",
+    "category": "multifile",
+    "prompt": "Raise the shared upper bound from 7 to 9 in both files. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\naccept.py:\ndef valid(n):\n    return n <= 7\n\nerrors.py:\ndef too_big(n):\n    return n > 7\n",
+    "entry": "json",
+    "expected": {"accept.py":"def valid(n):\n    return n <= 9\n","errors.py":"def too_big(n):\n    return n > 9\n"},
+    "checks": {"accept.py":{"name":"valid","vectors":[[[7],true],[[9],true],[[10],false]]},"errors.py":{"name":"too_big","vectors":[[[7],false],[[9],false],[[10],true]]}}
+  },
+  {
+    "id": "dev1-multi-02",
+    "category": "multifile",
+    "prompt": "Use a shift of 4 instead of 1 for both encoding and decoding. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\npack.py:\ndef pack(n):\n    return n + 1\n\nunpack.py:\ndef unpack(n):\n    return n - 1\n",
+    "entry": "json",
+    "expected": {"pack.py":"def pack(n):\n    return n + 4\n","unpack.py":"def unpack(n):\n    return n - 4\n"},
+    "checks": {"pack.py":{"name":"pack","vectors":[[[0],4],[[-3],1]]},"unpack.py":{"name":"unpack","vectors":[[[4],0],[[-1],-5]]}}
+  },
+  {
+    "id": "dev1-multi-03",
+    "category": "multifile",
+    "prompt": "In front.py only, change the default color to 'navy'. Leave print_view.py alone. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nfront.py:\ndef color(d):\n    return d.get('color', 'red')\n\nprint_view.py:\ndef ink(d):\n    return d.get('color', 'red')\n",
+    "entry": "json",
+    "expected": {"front.py":"def color(d):\n    return d.get('color', 'navy')\n"},
+    "checks": {"front.py":{"name":"color","vectors":[[[{}],"navy"],[[{"color":"red"}],"red"]]}}
+  },
+  {
+    "id": "dev1-multi-04",
+    "category": "multifile",
+    "prompt": "Use a pipe in place of the comma in both serialization directions. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nencode.py:\ndef encode(fields):\n    return ','.join(fields)\n\ndecode.py:\ndef decode(s):\n    return s.split(',')\n",
+    "entry": "json",
+    "expected": {"encode.py":"def encode(fields):\n    return '|'.join(fields)\n","decode.py":"def decode(s):\n    return s.split('|')\n"},
+    "checks": {"encode.py":{"name":"encode","vectors":[[[["a","b"]],"a|b"],[[[]],""]]},"decode.py":{"name":"decode","vectors":[[["a||c"],["a","","c"]],[["a,b"],["a,b"]]]}}
+  },
+  {
+    "id": "dev1-multi-05",
+    "category": "multifile",
+    "prompt": "Make the two temperature predicates classify zero as freezing, never warm. Edit only the comparison operators. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nfrost.py:\ndef freezes(t):\n    return t < 0\n\nheat.py:\ndef warm(t):\n    return t >= 0\n",
+    "entry": "json",
+    "expected": {"frost.py":"def freezes(t):\n    return t <= 0\n","heat.py":"def warm(t):\n    return t > 0\n"},
+    "checks": {"frost.py":{"name":"freezes","vectors":[[[0],true],[[1],false],[[-2],true]]},"heat.py":{"name":"warm","vectors":[[[0],false],[[1],true],[[-1],false]]}}
+  },
+  {
+    "id": "dev1-multi-06",
+    "category": "multifile",
+    "prompt": "Both functions should apply a factor of 60 instead of 10. Change only the numeric literals. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nclock.py:\ndef to_ticks(n):\n    return n * 10\n\ndisplay.py:\ndef full_units(n):\n    return n // 10\n",
+    "entry": "json",
+    "expected": {"clock.py":"def to_ticks(n):\n    return n * 60\n","display.py":"def full_units(n):\n    return n // 60\n"},
+    "checks": {"clock.py":{"name":"to_ticks","vectors":[[[0],0],[[2],120]]},"display.py":{"name":"full_units","vectors":[[[59],0],[[60],1],[[125],2]]}}
+  },
+  {
+    "id": "dev1-multi-07",
+    "category": "multifile",
+    "prompt": "Update only the blue team's score multiplier from 2 to 3. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nred.py:\ndef score(points):\n    return points * 2\n\nblue.py:\ndef score(points):\n    return points * 2\n",
+    "entry": "json",
+    "expected": {"blue.py":"def score(points):\n    return points * 3\n"},
+    "checks": {"blue.py":{"name":"score","vectors":[[[0],0],[[2],6],[[-1],-3]]}}
+  },
+  {
+    "id": "dev1-multi-08",
+    "category": "multifile",
+    "prompt": "Use a leading 'v2/' in both URL builders instead of 'v1/'. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nusers.py:\ndef user_path(s):\n    return 'v1/users/' + s\n\nteams.py:\ndef team_path(s):\n    return 'v1/teams/' + s\n",
+    "entry": "json",
+    "expected": {"users.py":"def user_path(s):\n    return 'v2/users/' + s\n","teams.py":"def team_path(s):\n    return 'v2/teams/' + s\n"},
+    "checks": {"users.py":{"name":"user_path","vectors":[[["7"],"v2/users/7"],[[""],"v2/users/"]]},"teams.py":{"name":"team_path","vectors":[[["a"],"v2/teams/a"],[[""],"v2/teams/"]]}}
+  },
+  {
+    "id": "dev1-multi-09",
+    "category": "multifile",
+    "prompt": "In both modules replace the dictionary key 'uid' with 'user_id'. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nwrite_user.py:\ndef record(n):\n    return {'uid': n}\n\nread_user.py:\ndef read(d):\n    return d.get('uid')\n",
+    "entry": "json",
+    "expected": {"write_user.py":"def record(n):\n    return {'user_id': n}\n","read_user.py":"def read(d):\n    return d.get('user_id')\n"},
+    "checks": {"write_user.py":{"name":"record","vectors":[[[3],{"user_id":3}],[[0],{"user_id":0}]]},"read_user.py":{"name":"read","vectors":[[[{"uid":3}],null],[[{"user_id":9}],9]]}}
+  },
+  {
+    "id": "dev1-multi-10",
+    "category": "multifile",
+    "prompt": "Update only the export suffix from '.txt' to '.csv'. The import suffix must stay the same. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nexport.py:\ndef out_name(s):\n    return s + '.txt'\n\nload.py:\ndef in_name(s):\n    return s + '.txt'\n",
+    "entry": "json",
+    "expected": {"export.py":"def out_name(s):\n    return s + '.csv'\n"},
+    "checks": {"export.py":{"name":"out_name","vectors":[[["a"],"a.csv"],[[""],".csv"]]}}
+  },
+  {
+    "id": "dev1-multi-11",
+    "category": "multifile",
+    "prompt": "Switch both views to show four entries instead of two. Keep their respective slice directions. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nhead.py:\ndef first(xs):\n    return xs[:2]\n\nfoot.py:\ndef last(xs):\n    return xs[-2:]\n",
+    "entry": "json",
+    "expected": {"head.py":"def first(xs):\n    return xs[:4]\n","foot.py":"def last(xs):\n    return xs[-4:]\n"},
+    "checks": {"head.py":{"name":"first","vectors":[[[[1,2,3,4,5]],[1,2,3,4]],[[[]],[]]]},"foot.py":{"name":"last","vectors":[[[[1,2,3,4,5]],[2,3,4,5]],[[[1]],[1]]]}}
+  },
+  {
+    "id": "dev1-multi-12",
+    "category": "multifile",
+    "prompt": "Use brackets instead of parentheses for both delimiters. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nstart.py:\ndef open_text(s):\n    return '(' + s\n\nend.py:\ndef close_text(s):\n    return s + ')'\n",
+    "entry": "json",
+    "expected": {"start.py":"def open_text(s):\n    return '[' + s\n","end.py":"def close_text(s):\n    return s + ']'\n"},
+    "checks": {"start.py":{"name":"open_text","vectors":[[["x"],"[x"],[[""],"["]]},"end.py":{"name":"close_text","vectors":[[["x"],"x]"],[[""],"]"]]}}
+  },
+  {
+    "id": "dev1-multi-13",
+    "category": "multifile",
+    "prompt": "Only the preview function should use uppercase instead of lowercase. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\npreview.py:\ndef preview(s):\n    return s.lower()\n\nidentity.py:\ndef canonical(s):\n    return s.lower()\n",
+    "entry": "json",
+    "expected": {"preview.py":"def preview(s):\n    return s.upper()\n"},
+    "checks": {"preview.py":{"name":"preview","vectors":[[["aB"],"AB"],[["3"],"3"]]}}
+  },
+  {
+    "id": "dev1-multi-14",
+    "category": "multifile",
+    "prompt": "Use 100 instead of 50 for both the progress cap and the remaining amount. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\ngauge.py:\ndef cap(n):\n    return min(n, 50)\n\ntodo.py:\ndef remaining(n):\n    return max(0, 50 - n)\n",
+    "entry": "json",
+    "expected": {"gauge.py":"def cap(n):\n    return min(n, 100)\n","todo.py":"def remaining(n):\n    return max(0, 100 - n)\n"},
+    "checks": {"gauge.py":{"name":"cap","vectors":[[[51],51],[[123],100]]},"todo.py":{"name":"remaining","vectors":[[[51],49],[[105],0]]}}
+  },
+  {
+    "id": "dev1-multi-15",
+    "category": "multifile",
+    "prompt": "Replace the placeholder 'unknown' with 'anonymous' in both functions. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nlog.py:\ndef display(s):\n    return s or 'unknown'\n\nfilter.py:\ndef hidden(s):\n    return s == 'unknown'\n",
+    "entry": "json",
+    "expected": {"log.py":"def display(s):\n    return s or 'anonymous'\n","filter.py":"def hidden(s):\n    return s == 'anonymous'\n"},
+    "checks": {"log.py":{"name":"display","vectors":[[[""],"anonymous"],[["Joe"],"Joe"]]},"filter.py":{"name":"hidden","vectors":[[["unknown"],false],[["anonymous"],true]]}}
+  },
+  {
+    "id": "dev1-multi-16",
+    "category": "multifile",
+    "prompt": "Update only the weekend opening hour to 11. Keep the weekday schedule. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nweekend.py:\ndef open_at(hour):\n    return 10 <= hour < 16\n\nweekday.py:\ndef open_at(hour):\n    return 10 <= hour < 19\n",
+    "entry": "json",
+    "expected": {"weekend.py":"def open_at(hour):\n    return 11 <= hour < 16\n"},
+    "checks": {"weekend.py":{"name":"open_at","vectors":[[[10],false],[[11],true],[[16],false]]}}
+  },
+  {
+    "id": "dev1-multi-17",
+    "category": "multifile",
+    "prompt": "Increase both row and column indices by one instead of decreasing them. Replace only the operators. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\nrow.py:\ndef row_id(i):\n    return i - 1\n\ncolumn.py:\ndef col_id(j):\n    return j - 1\n",
+    "entry": "json",
+    "expected": {"row.py":"def row_id(i):\n    return i + 1\n","column.py":"def col_id(j):\n    return j + 1\n"},
+    "checks": {"row.py":{"name":"row_id","vectors":[[[0],1],[[5],6]]},"column.py":{"name":"col_id","vectors":[[[1],2],[[9],10]]}}
+  },
+  {
+    "id": "dev1-multi-18",
+    "category": "multifile",
+    "prompt": "Use colon delimiters instead of slashes in both extractors. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\ngroup.py:\ndef group(s):\n    return s.split('/')[0]\n\nitem.py:\ndef item(s):\n    return s.split('/')[-1]\n",
+    "entry": "json",
+    "expected": {"group.py":"def group(s):\n    return s.split(':')[0]\n","item.py":"def item(s):\n    return s.split(':')[-1]\n"},
+    "checks": {"group.py":{"name":"group","vectors":[[["ab:cd"],"ab"],[["a/b"],"a/b"]]},"item.py":{"name":"item","vectors":[[["a:b:c"],"c"],[["a/b"],"a/b"]]}}
+  },
+  {
+    "id": "dev1-multi-19",
+    "category": "multifile",
+    "prompt": "Only tax.py should use floor division instead of true division. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\ntax.py:\ndef tax(cents):\n    return cents / 20\n\nratio.py:\ndef share(cents):\n    return cents / 20\n",
+    "entry": "json",
+    "expected": {"tax.py":"def tax(cents):\n    return cents // 20\n"},
+    "checks": {"tax.py":{"name":"tax","vectors":[[[39],1],[[0],0],[[40],2]]}}
+  },
+  {
+    "id": "dev1-multi-20",
+    "category": "multifile",
+    "prompt": "Mark a request complete at 100 instead of 99 in both predicates, leaving the operators alone. Preserve everything else. Return only a JSON object mapping each changed filename to its complete source, including the final newline.\ndone.py:\ndef complete(n):\n    return n >= 99\n\nqueue.py:\ndef pending(n):\n    return n < 99\n",
+    "entry": "json",
+    "expected": {"done.py":"def complete(n):\n    return n >= 100\n","queue.py":"def pending(n):\n    return n < 100\n"},
+    "checks": {"done.py":{"name":"complete","vectors":[[[99],false],[[100],true]]},"queue.py":{"name":"pending","vectors":[[[99],true],[[100],false]]}}
+  }
+]

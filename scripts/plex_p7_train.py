@@ -8,26 +8,36 @@ import random
 import time
 from pathlib import Path
 
+from plex_p7_suite import decode, normalized_prompt, reject_evaluation_overlap
+
 MODEL = "Qwen/Qwen2.5-Coder-7B-Instruct"
 REVISION = "c03e6d358207e414f1eca0bb1891e29f1db0e242"
 DATA = Path(__file__).resolve().parents[1] / "training/p7/seed.json"
 
 
 def load_rows(path):
-    rows = json.loads(path.read_text(encoding="utf-8"))
+    return validated_rows(path.read_bytes())
+
+
+def validated_rows(raw):
+    rows = decode(raw)
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ValueError("Expected a list of training records")
     ids, prompts, families = set(), set(), {}
     for row in rows:
         for key in ("id", "split", "family", "prompt", "answer", "provenance"):
             if not isinstance(row.get(key), str) or not row[key].strip():
                 raise ValueError("Invalid field: " + key)
-        if row["split"] not in ("train", "dev") or row["id"] in ids or row["prompt"] in prompts:
+        prompt = normalized_prompt(row["prompt"])
+        if row["split"] not in ("train", "dev") or row["id"] in ids or prompt in prompts:
             raise ValueError("Invalid split or duplicate example")
         ids.add(row["id"])
-        prompts.add(row["prompt"])
+        prompts.add(prompt)
         if families.setdefault(row["family"], row["split"]) != row["split"]:
             raise ValueError("Family leakage")
     if set(families.values()) != {"train", "dev"}:
         raise ValueError("Both splits required")
+    reject_evaluation_overlap(rows)
     return rows
 
 
@@ -44,12 +54,27 @@ def encode(tokenizer, row, limit=1024):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", required=True, type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path)
+    mode.add_argument("--check-data", action="store_true",
+                      help="Validate rows and screen for benchmark overlap, then exit before loading ML libraries")
     parser.add_argument("--steps", type=int, choices=range(1, 101), default=1)
     parser.add_argument("--dataset", type=Path, default=DATA)
     parser.add_argument("--resume", type=Path, help="Trusted local checkpoint only")
     parser.add_argument("--checkpoint-every", type=int, default=10)
     args = parser.parse_args()
+    raw = args.dataset.read_bytes()
+    rows = validated_rows(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+    if args.check_data:
+        if args.resume:
+            parser.error("--check-data cannot resume a run")
+        print(json.dumps({"dataset_sha256": digest,
+                          "train": sum(r["split"] == "train" for r in rows),
+                          "dev": sum(r["split"] == "dev" for r in rows),
+                          "public_suite_overlap_detected": False,
+                          "training_performed": False}))
+        return
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     import torch
@@ -60,9 +85,12 @@ def main():
     set_seed(42)
     if args.checkpoint_every < 1:
         parser.error("checkpoint interval must be positive")
-    rows = load_rows(args.dataset)
-    identity = {"model": MODEL, "revision": REVISION, "dataset_sha256": hashlib.sha256(args.dataset.read_bytes()).hexdigest(),
+    identity = {"model": MODEL, "revision": REVISION, "dataset_sha256": digest,
                 "seed": 42, "rank": 16, "context": 1024, "accumulation": 16, "lr": 1e-4}
+    from plex_p7_stage_002 import TRAIN_SHA, snapshot, trainer_hash
+    receipt = None
+    if digest == TRAIN_SHA:
+        receipt = dict(trainer=trainer_hash(), parent=snapshot(args.resume) if args.resume else None)
     previous = None
     if args.resume:
         previous = json.loads((args.resume / "state.json").read_text())
@@ -169,6 +197,9 @@ def main():
         "trainable_parameters": sum(p.numel() for n,p in params), "train_tokens": sum(len(x[0]) for x in train),
         "metrics": metrics, "validation_loss": validation, "reload_loss": reload_loss,
         "peak_reserved_bytes": torch.cuda.max_memory_reserved(), "seconds": time.monotonic()-start}
+    if receipt is not None:
+        receipt["checkpoint"] = snapshot(args.output / f"checkpoint-{args.steps:04d}")
+        report["experiment_002"] = receipt
     (args.output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report), flush=True)
 

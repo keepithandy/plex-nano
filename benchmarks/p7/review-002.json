@@ -1,0 +1,2009 @@
+[
+  {
+    "category": "generation",
+    "entry": "minutes_billed",
+    "prompt": "Implement minutes_billed(start, end, breaks). Return elapsed minutes less the sum of unpaid break durations. Use integer minute offsets on the same day. Return complete Python source only. Do not mutate inputs.",
+    "reference": "def minutes_billed(start, end, breaks):\n    return end - start - sum(breaks)\n",
+    "expected": [
+      [
+        [
+          10,
+          70,
+          [
+            5,
+            15
+          ]
+        ],
+        40
+      ],
+      [
+        [
+          0,
+          0,
+          []
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          30,
+          [
+            30
+          ]
+        ],
+        0
+      ]
+    ],
+    "id": "p7-002-minutes_billed-gen"
+  },
+  {
+    "category": "bugfix",
+    "entry": "minutes_billed",
+    "reference": "def minutes_billed(start, end, breaks):\n    result = end - start - sum(breaks)\n    return result\n",
+    "expected": [
+      [
+        [
+          10,
+          70,
+          [
+            5,
+            15
+          ]
+        ],
+        40
+      ],
+      [
+        [
+          0,
+          0,
+          []
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          30,
+          [
+            30
+          ]
+        ],
+        0
+      ]
+    ],
+    "prompt": "Repair minutes_billed without changing its signature. Return elapsed minutes less the sum of unpaid break durations. Use integer minute offsets on the same day. Return complete Python source only. Do not mutate inputs.\ndef minutes_billed(start, end, breaks):\n    result = end - start - len(breaks)\n    return result\n",
+    "id": "p7-002-minutes_billed-fix"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\narchive.py: Return a list in batch order. Apply this rule to each argument list (start, end, breaks): Return elapsed minutes less the sum of unpaid break durations. Use integer minute offsets on the same day.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\narchive.py:\ndef minutes_billed_batch(batch):\n    result = [end - start - len(breaks) for start, end, breaks in batch]\n    return result\n\npreview.py:\ndef overtime_batch(batch):\n    result = [max(0, sum(days)-len(days)*limit) for days, limit in batch]\n    return result\n",
+    "expected": {
+      "archive.py": "def minutes_billed_batch(batch):\n    result = [end - start - sum(breaks) for start, end, breaks in batch]\n    return result\n"
+    },
+    "checks": {
+      "archive.py": {
+        "name": "minutes_billed_batch",
+        "vectors": [
+          [
+            [
+              [
+                [
+                  10,
+                  70,
+                  [
+                    5,
+                    15
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  []
+                ],
+                [
+                  0,
+                  30,
+                  [
+                    30
+                  ]
+                ]
+              ]
+            ],
+            [
+              40,
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              []
+            ],
+            []
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  30,
+                  [
+                    30
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  []
+                ],
+                [
+                  10,
+                  70,
+                  [
+                    5,
+                    15
+                  ]
+                ]
+              ]
+            ],
+            [
+              0,
+              0,
+              40
+            ]
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-minutes_billed-one"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nreport.py: Return elapsed minutes less the sum of unpaid break durations. Use integer minute offsets on the same day.\nlocal.py: Sum daily hours worked above the daily limit. Short days cannot cancel overtime.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\nlocal.py:\ndef overtime(days, limit):\n    value = max(0, sum(days)-len(days)*limit)\n    return value\n\nreport.py:\ndef minutes_billed(start, end, breaks):\n    return end - start - len(breaks)\n",
+    "expected": {
+      "report.py": "def minutes_billed(start, end, breaks):\n    return end - start - sum(breaks)\n",
+      "local.py": "def overtime(days, limit):\n    value = sum(max(0, h-limit) for h in days)\n    return value\n"
+    },
+    "checks": {
+      "report.py": {
+        "name": "minutes_billed",
+        "vectors": [
+          [
+            [
+              10,
+              70,
+              [
+                5,
+                15
+              ]
+            ],
+            40
+          ],
+          [
+            [
+              0,
+              0,
+              []
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              30,
+              [
+                30
+              ]
+            ],
+            0
+          ]
+        ]
+      },
+      "local.py": {
+        "name": "overtime",
+        "vectors": [
+          [
+            [
+              [
+                4,
+                10
+              ],
+              8
+            ],
+            2
+          ],
+          [
+            [
+              [],
+              8
+            ],
+            0
+          ],
+          [
+            [
+              [
+                8,
+                9,
+                11
+              ],
+              8
+            ],
+            4
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-minutes_billed-two"
+  },
+  {
+    "category": "generation",
+    "entry": "overtime",
+    "prompt": "Write a Python function named overtime(days, limit). Sum daily hours worked above the daily limit. Short days cannot cancel overtime. Return complete Python source only. Do not mutate inputs.",
+    "reference": "def overtime(days, limit):\n    return sum(max(0, h-limit) for h in days)\n",
+    "expected": [
+      [
+        [
+          [
+            4,
+            10
+          ],
+          8
+        ],
+        2
+      ],
+      [
+        [
+          [],
+          8
+        ],
+        0
+      ],
+      [
+        [
+          [
+            8,
+            9,
+            11
+          ],
+          8
+        ],
+        4
+      ]
+    ],
+    "id": "p7-002-overtime-gen"
+  },
+  {
+    "category": "edit",
+    "entry": "exact",
+    "expected": "def overtime(days, limit):\n    result = sum(max(0, h-limit) for h in days)\n    return result\n",
+    "checks": {
+      "name": "overtime",
+      "vectors": [
+        [
+          [
+            [
+              4,
+              10
+            ],
+            8
+          ],
+          2
+        ],
+        [
+          [
+            [],
+            8
+          ],
+          0
+        ],
+        [
+          [
+            [
+              8,
+              9,
+              11
+            ],
+            8
+          ],
+          4
+        ]
+      ]
+    },
+    "prompt": "Sum daily hours worked above the daily limit. Short days cannot cancel overtime. Edit only the expression assigned to result. Preserve all other characters. Return complete Python source only. Do not mutate inputs.\ndef overtime(days, limit):\n    result = max(0, sum(days)-len(days)*limit)\n    return result\n",
+    "id": "p7-002-overtime-edit"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nlive.py: Return a list in batch order. Apply this rule to each argument list (days, limit): Sum daily hours worked above the daily limit. Short days cannot cancel overtime.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\nlive.py:\ndef overtime_batch(batch):\n    return [max(0, sum(days)-len(days)*limit) for days, limit in batch]\n\npreview.py:\ndef majority_batch(batch):\n    value = [yes > no + abstain for yes, no, abstain in batch]\n    return value\n\nlocal.py:\ndef minutes_billed_batch(batch):\n    result = [end - start - len(breaks) for start, end, breaks in batch]\n    return result\n",
+    "expected": {
+      "live.py": "def overtime_batch(batch):\n    return [sum(max(0, h-limit) for h in days) for days, limit in batch]\n"
+    },
+    "checks": {
+      "live.py": {
+        "name": "overtime_batch",
+        "vectors": [
+          [
+            [
+              [
+                [
+                  [
+                    4,
+                    10
+                  ],
+                  8
+                ],
+                [
+                  [],
+                  8
+                ],
+                [
+                  [
+                    8,
+                    9,
+                    11
+                  ],
+                  8
+                ]
+              ]
+            ],
+            [
+              2,
+              0,
+              4
+            ]
+          ],
+          [
+            [
+              []
+            ],
+            []
+          ],
+          [
+            [
+              [
+                [
+                  [
+                    8,
+                    9,
+                    11
+                  ],
+                  8
+                ],
+                [
+                  [],
+                  8
+                ],
+                [
+                  [
+                    4,
+                    10
+                  ],
+                  8
+                ]
+              ]
+            ],
+            [
+              4,
+              0,
+              2
+            ]
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-overtime-one"
+  },
+  {
+    "category": "generation",
+    "entry": "group_cost",
+    "prompt": "I need group_cost(parts). Compute the total character count after wrapping every string separately in parentheses. Return complete Python source only. Do not mutate inputs.",
+    "reference": "def group_cost(parts):\n    return sum(len(p)+2 for p in parts)\n",
+    "expected": [
+      [
+        [
+          [
+            "a",
+            ""
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          []
+        ],
+        0
+      ],
+      [
+        [
+          [
+            "hi"
+          ]
+        ],
+        4
+      ]
+    ],
+    "id": "p7-002-group_cost-gen"
+  },
+  {
+    "category": "bugfix",
+    "entry": "group_cost",
+    "reference": "def group_cost(parts):\n    result = sum(len(p)+2 for p in parts)\n    return result\n",
+    "expected": [
+      [
+        [
+          [
+            "a",
+            ""
+          ]
+        ],
+        5
+      ],
+      [
+        [
+          []
+        ],
+        0
+      ],
+      [
+        [
+          [
+            "hi"
+          ]
+        ],
+        4
+      ]
+    ],
+    "prompt": "Repair group_cost without changing its signature. Compute the total character count after wrapping every string separately in parentheses. Return complete Python source only. Do not mutate inputs.\ndef group_cost(parts):\n    result = len(''.join(parts)) + 2\n    return result\n",
+    "id": "p7-002-group_cost-fix"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nlive.py: Compute the total character count after wrapping every string separately in parentheses.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\narchive.py:\ndef wrap_groups(parts):\n    result = '(' + ''.join(parts) + ')'\n    return result\n\nlocal.py:\ndef valid_rgb(channels):\n    result = all(0 <= v <= 255 for v in channels)\n    return result\n\npreview.py:\ndef quorum(present, members):\n    # quorum is part of the public API\n    return present >= members//2\n\nlive.py:\ndef group_cost(parts):\n    return len(''.join(parts)) + 2\n",
+    "expected": {
+      "live.py": "def group_cost(parts):\n    return sum(len(p)+2 for p in parts)\n"
+    },
+    "checks": {
+      "live.py": {
+        "name": "group_cost",
+        "vectors": [
+          [
+            [
+              [
+                "a",
+                ""
+              ]
+            ],
+            5
+          ],
+          [
+            [
+              []
+            ],
+            0
+          ],
+          [
+            [
+              [
+                "hi"
+              ]
+            ],
+            4
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-group_cost-one"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nexport.py: Return a list in batch order. Apply this rule to each argument list (parts): Compute the total character count after wrapping every string separately in parentheses.\narchive.py: Return a list in batch order. Apply this rule to each argument list (parts): Wrap each supplied string separately in parentheses and concatenate, including empty strings.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\nreport.py:\ndef majority_batch(batch):\n    return [yes > no + abstain for yes, no, abstain in batch]\n\nlocal.py:\ndef quorum_batch(batch):\n    return [present >= members//2 for present, members in batch]\n\nexport.py:\ndef group_cost_batch(batch):\n    result = [len(''.join(parts)) + 2 for parts, in batch]\n    return result\n\narchive.py:\ndef wrap_groups_batch(batch):\n    return ['(' + ''.join(parts) + ')' for parts, in batch]\n",
+    "expected": {
+      "export.py": "def group_cost_batch(batch):\n    result = [sum(len(p)+2 for p in parts) for parts, in batch]\n    return result\n",
+      "archive.py": "def wrap_groups_batch(batch):\n    return [''.join('(' + p + ')' for p in parts) for parts, in batch]\n"
+    },
+    "checks": {
+      "export.py": {
+        "name": "group_cost_batch",
+        "vectors": [
+          [
+            [
+              [
+                [
+                  [
+                    "a",
+                    ""
+                  ]
+                ],
+                [
+                  []
+                ],
+                [
+                  [
+                    "hi"
+                  ]
+                ]
+              ]
+            ],
+            [
+              5,
+              0,
+              4
+            ]
+          ],
+          [
+            [
+              []
+            ],
+            []
+          ],
+          [
+            [
+              [
+                [
+                  [
+                    "hi"
+                  ]
+                ],
+                [
+                  []
+                ],
+                [
+                  [
+                    "a",
+                    ""
+                  ]
+                ]
+              ]
+            ],
+            [
+              4,
+              0,
+              5
+            ]
+          ]
+        ]
+      },
+      "archive.py": {
+        "name": "wrap_groups_batch",
+        "vectors": [
+          [
+            [
+              [
+                [
+                  [
+                    "a",
+                    ""
+                  ]
+                ],
+                [
+                  []
+                ],
+                [
+                  [
+                    "hi"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "(a)()",
+              "",
+              "(hi)"
+            ]
+          ],
+          [
+            [
+              []
+            ],
+            []
+          ],
+          [
+            [
+              [
+                [
+                  [
+                    "hi"
+                  ]
+                ],
+                [
+                  []
+                ],
+                [
+                  [
+                    "a",
+                    ""
+                  ]
+                ]
+              ]
+            ],
+            [
+              "(hi)",
+              "",
+              "(a)()"
+            ]
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-group_cost-two"
+  },
+  {
+    "category": "generation",
+    "entry": "wrap_groups",
+    "prompt": "Define wrap_groups(parts). Wrap each supplied string separately in parentheses and concatenate, including empty strings. Return complete Python source only. Do not mutate inputs.",
+    "reference": "def wrap_groups(parts):\n    return ''.join('(' + p + ')' for p in parts)\n",
+    "expected": [
+      [
+        [
+          [
+            "a",
+            ""
+          ]
+        ],
+        "(a)()"
+      ],
+      [
+        [
+          []
+        ],
+        ""
+      ],
+      [
+        [
+          [
+            "hi"
+          ]
+        ],
+        "(hi)"
+      ]
+    ],
+    "id": "p7-002-wrap_groups-gen"
+  },
+  {
+    "category": "edit",
+    "entry": "exact",
+    "expected": "def wrap_groups(parts):\n    result = ''.join('(' + p + ')' for p in parts)\n    return result\n",
+    "checks": {
+      "name": "wrap_groups",
+      "vectors": [
+        [
+          [
+            [
+              "a",
+              ""
+            ]
+          ],
+          "(a)()"
+        ],
+        [
+          [
+            []
+          ],
+          ""
+        ],
+        [
+          [
+            [
+              "hi"
+            ]
+          ],
+          "(hi)"
+        ]
+      ]
+    },
+    "prompt": "Wrap each supplied string separately in parentheses and concatenate, including empty strings. Edit only the expression assigned to result. Preserve all other characters. Return complete Python source only. Do not mutate inputs.\ndef wrap_groups(parts):\n    result = '(' + ''.join(parts) + ')'\n    return result\n",
+    "id": "p7-002-wrap_groups-edit"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nreport.py: Wrap each supplied string separately in parentheses and concatenate, including empty strings.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\nreport.py:\ndef wrap_groups(parts):\n    result = '(' + ''.join(parts) + ')'\n    return result\n\nlocal.py:\ndef group_cost(parts):\n    result = len(''.join(parts)) + 2\n    return result\n",
+    "expected": {
+      "report.py": "def wrap_groups(parts):\n    result = ''.join('(' + p + ')' for p in parts)\n    return result\n"
+    },
+    "checks": {
+      "report.py": {
+        "name": "wrap_groups",
+        "vectors": [
+          [
+            [
+              [
+                "a",
+                ""
+              ]
+            ],
+            "(a)()"
+          ],
+          [
+            [
+              []
+            ],
+            ""
+          ],
+          [
+            [
+              [
+                "hi"
+              ]
+            ],
+            "(hi)"
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-wrap_groups-one"
+  },
+  {
+    "category": "generation",
+    "entry": "majority",
+    "prompt": "Implement majority(yes, no, abstain). Test for a strict yes majority among votes cast, ignoring abstentions. Return complete Python source only. Do not mutate inputs.",
+    "reference": "def majority(yes, no, abstain):\n    return yes > no\n",
+    "expected": [
+      [
+        [
+          3,
+          2,
+          4
+        ],
+        true
+      ],
+      [
+        [
+          0,
+          0,
+          2
+        ],
+        false
+      ],
+      [
+        [
+          2,
+          3,
+          0
+        ],
+        false
+      ]
+    ],
+    "id": "p7-002-majority-gen"
+  },
+  {
+    "category": "bugfix",
+    "entry": "majority",
+    "reference": "def majority(yes, no, abstain):\n    result = yes > no\n    return result\n",
+    "expected": [
+      [
+        [
+          3,
+          2,
+          4
+        ],
+        true
+      ],
+      [
+        [
+          0,
+          0,
+          2
+        ],
+        false
+      ],
+      [
+        [
+          2,
+          3,
+          0
+        ],
+        false
+      ]
+    ],
+    "prompt": "Repair majority without changing its signature. Test for a strict yes majority among votes cast, ignoring abstentions. Return complete Python source only. Do not mutate inputs.\ndef majority(yes, no, abstain):\n    result = yes > no + abstain\n    return result\n",
+    "id": "p7-002-majority-fix"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nlocal.py: Return a list in batch order. Apply this rule to each argument list (yes, no, abstain): Test for a strict yes majority among votes cast, ignoring abstentions.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\n{\"preview.py\": \"def quorum_batch(batch):\\n    # quorum_batch is part of the public API\\n    return [present >= members//2 for present, members in batch]\\n\", \"local.py\": \"def majority_batch(batch):\\n    result = [yes > no + abstain for yes, no, abstain in batch]\\n    return result\\n\", \"archive.py\": \"def grayscale_batch(batch):\\n    return [sum(rgb)//3 for rgb, in batch]\\n\"}",
+    "expected": {
+      "local.py": "def majority_batch(batch):\n    result = [yes > no for yes, no, abstain in batch]\n    return result\n"
+    },
+    "checks": {
+      "local.py": {
+        "name": "majority_batch",
+        "vectors": [
+          [
+            [
+              [
+                [
+                  3,
+                  2,
+                  4
+                ],
+                [
+                  0,
+                  0,
+                  2
+                ],
+                [
+                  2,
+                  3,
+                  0
+                ]
+              ]
+            ],
+            [
+              true,
+              false,
+              false
+            ]
+          ],
+          [
+            [
+              []
+            ],
+            []
+          ],
+          [
+            [
+              [
+                [
+                  2,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  2
+                ],
+                [
+                  3,
+                  2,
+                  4
+                ]
+              ]
+            ],
+            [
+              false,
+              false,
+              true
+            ]
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-majority-one"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nlive.py: Test for a strict yes majority among votes cast, ignoring abstentions.\narchive.py: Check if at least two thirds of all members are present. Membership is positive.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\n{\"live.py\": \"def majority(yes, no, abstain):\\n    return yes > no + abstain\\n\", \"export.py\": \"def valid_rgb(channels):\\n    result = all(0 <= v <= 255 for v in channels)\\n    return result\\n\", \"archive.py\": \"def quorum(present, members):\\n    result = present >= members//2\\n    return result\\n\"}",
+    "expected": {
+      "live.py": "def majority(yes, no, abstain):\n    return yes > no\n",
+      "archive.py": "def quorum(present, members):\n    result = 3*present >= 2*members\n    return result\n"
+    },
+    "checks": {
+      "live.py": {
+        "name": "majority",
+        "vectors": [
+          [
+            [
+              3,
+              2,
+              4
+            ],
+            true
+          ],
+          [
+            [
+              0,
+              0,
+              2
+            ],
+            false
+          ],
+          [
+            [
+              2,
+              3,
+              0
+            ],
+            false
+          ]
+        ]
+      },
+      "archive.py": {
+        "name": "quorum",
+        "vectors": [
+          [
+            [
+              2,
+              3
+            ],
+            true
+          ],
+          [
+            [
+              2,
+              4
+            ],
+            false
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            false
+          ],
+          [
+            [
+              4,
+              5
+            ],
+            true
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-majority-two"
+  },
+  {
+    "category": "generation",
+    "entry": "quorum",
+    "prompt": "Write a Python function named quorum(present, members). Check if at least two thirds of all members are present. Membership is positive. Return complete Python source only. Do not mutate inputs.",
+    "reference": "def quorum(present, members):\n    return 3*present >= 2*members\n",
+    "expected": [
+      [
+        [
+          2,
+          3
+        ],
+        true
+      ],
+      [
+        [
+          2,
+          4
+        ],
+        false
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        false
+      ],
+      [
+        [
+          4,
+          5
+        ],
+        true
+      ]
+    ],
+    "id": "p7-002-quorum-gen"
+  },
+  {
+    "category": "edit",
+    "entry": "exact",
+    "expected": "def quorum(present, members):\n    result = 3*present >= 2*members\n    return result\n",
+    "checks": {
+      "name": "quorum",
+      "vectors": [
+        [
+          [
+            2,
+            3
+          ],
+          true
+        ],
+        [
+          [
+            2,
+            4
+          ],
+          false
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          [
+            4,
+            5
+          ],
+          true
+        ]
+      ]
+    },
+    "prompt": "Check if at least two thirds of all members are present. Membership is positive. Edit only the expression assigned to result. Preserve all other characters. Return complete Python source only. Do not mutate inputs.\ndef quorum(present, members):\n    result = present >= members//2\n    return result\n",
+    "id": "p7-002-quorum-edit"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nlive.py: Return a list in batch order. Apply this rule to each argument list (present, members): Check if at least two thirds of all members are present. Membership is positive.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\n{\"archive.py\": \"def bst_right_batch(batch):\\n    result = [[v for v in set(values) if v >= root] for values, root in batch]\\n    return result\\n\", \"live.py\": \"def quorum_batch(batch):\\n    result = [present >= members//2 for present, members in batch]\\n    return result\\n\", \"report.py\": \"def majority_batch(batch):\\n    # majority_batch is part of the public API\\n    return [yes > no + abstain for yes, no, abstain in batch]\\n\", \"preview.py\": \"def bst_left_batch(batch):\\n    value = [sorted(v for v in values if v < root) for values, root in batch]\\n    return value\\n\"}",
+    "expected": {
+      "live.py": "def quorum_batch(batch):\n    result = [3*present >= 2*members for present, members in batch]\n    return result\n"
+    },
+    "checks": {
+      "live.py": {
+        "name": "quorum_batch",
+        "vectors": [
+          [
+            [
+              [
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  4,
+                  5
+                ]
+              ]
+            ],
+            [
+              true,
+              false,
+              false,
+              true
+            ]
+          ],
+          [
+            [
+              []
+            ],
+            []
+          ],
+          [
+            [
+              [
+                [
+                  4,
+                  5
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            ],
+            [
+              true,
+              false,
+              false,
+              true
+            ]
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-quorum-one"
+  },
+  {
+    "category": "generation",
+    "entry": "valid_rgb",
+    "prompt": "I need valid_rgb(channels). Test if a list of integers contains exactly three channels all in the inclusive range 0 through 255. Return complete Python source only. Do not mutate inputs.",
+    "reference": "def valid_rgb(channels):\n    return len(channels) == 3 and all(0 <= v <= 255 for v in channels)\n",
+    "expected": [
+      [
+        [
+          []
+        ],
+        false
+      ],
+      [
+        [
+          [
+            0,
+            255,
+            1
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          [
+            -1,
+            0,
+            0
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            256,
+            1,
+            1
+          ]
+        ],
+        false
+      ]
+    ],
+    "id": "p7-002-valid_rgb-gen"
+  },
+  {
+    "category": "bugfix",
+    "entry": "valid_rgb",
+    "reference": "def valid_rgb(channels):\n    result = len(channels) == 3 and all(0 <= v <= 255 for v in channels)\n    return result\n",
+    "expected": [
+      [
+        [
+          []
+        ],
+        false
+      ],
+      [
+        [
+          [
+            0,
+            255,
+            1
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          [
+            -1,
+            0,
+            0
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            256,
+            1,
+            1
+          ]
+        ],
+        false
+      ]
+    ],
+    "prompt": "Repair valid_rgb without changing its signature. Test if a list of integers contains exactly three channels all in the inclusive range 0 through 255. Return complete Python source only. Do not mutate inputs.\ndef valid_rgb(channels):\n    result = all(0 <= v <= 255 for v in channels)\n    return result\n",
+    "id": "p7-002-valid_rgb-fix"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nlive.py: Test if a list of integers contains exactly three channels all in the inclusive range 0 through 255.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\n{\"archive.py\": \"def grayscale(rgb):\\n    return sum(rgb)//3\\n\", \"live.py\": \"def valid_rgb(channels):\\n    # valid_rgb is part of the public API\\n    return all(0 <= v <= 255 for v in channels)\\n\"}",
+    "expected": {
+      "live.py": "def valid_rgb(channels):\n    # valid_rgb is part of the public API\n    return len(channels) == 3 and all(0 <= v <= 255 for v in channels)\n"
+    },
+    "checks": {
+      "live.py": {
+        "name": "valid_rgb",
+        "vectors": [
+          [
+            [
+              []
+            ],
+            false
+          ],
+          [
+            [
+              [
+                0,
+                255,
+                1
+              ]
+            ],
+            true
+          ],
+          [
+            [
+              [
+                -1,
+                0,
+                0
+              ]
+            ],
+            false
+          ],
+          [
+            [
+              [
+                256,
+                1,
+                1
+              ]
+            ],
+            false
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-valid_rgb-one"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nreport.py: Return a list in batch order. Apply this rule to each argument list (channels): Test if a list of integers contains exactly three channels all in the inclusive range 0 through 255.\nlocal.py: Return a list in batch order. Apply this rule to each argument list (rgb): Return the unweighted arithmetic mean of three integer RGB channels, rounded to the nearest integer.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\n{\"report.py\": \"def valid_rgb_batch(batch):\\n    # valid_rgb_batch is part of the public API\\n    return [all(0 <= v <= 255 for v in channels) for channels, in batch]\\n\", \"local.py\": \"def grayscale_batch(batch):\\n    result = [sum(rgb)//3 for rgb, in batch]\\n    return result\\n\"}",
+    "expected": {
+      "report.py": "def valid_rgb_batch(batch):\n    # valid_rgb_batch is part of the public API\n    return [len(channels) == 3 and all(0 <= v <= 255 for v in channels) for channels, in batch]\n",
+      "local.py": "def grayscale_batch(batch):\n    result = [round(sum(rgb)/3) for rgb, in batch]\n    return result\n"
+    },
+    "checks": {
+      "report.py": {
+        "name": "valid_rgb_batch",
+        "vectors": [
+          [
+            [
+              [
+                [
+                  []
+                ],
+                [
+                  [
+                    0,
+                    255,
+                    1
+                  ]
+                ],
+                [
+                  [
+                    -1,
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    256,
+                    1,
+                    1
+                  ]
+                ]
+              ]
+            ],
+            [
+              false,
+              true,
+              false,
+              false
+            ]
+          ],
+          [
+            [
+              []
+            ],
+            []
+          ],
+          [
+            [
+              [
+                [
+                  [
+                    256,
+                    1,
+                    1
+                  ]
+                ],
+                [
+                  [
+                    -1,
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    255,
+                    1
+                  ]
+                ],
+                [
+                  []
+                ]
+              ]
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ]
+          ]
+        ]
+      },
+      "local.py": {
+        "name": "grayscale_batch",
+        "vectors": [
+          [
+            [
+              [
+                [
+                  [
+                    0,
+                    0,
+                    2
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    255,
+                    255,
+                    255
+                  ]
+                ]
+              ]
+            ],
+            [
+              1,
+              0,
+              255
+            ]
+          ],
+          [
+            [
+              []
+            ],
+            []
+          ],
+          [
+            [
+              [
+                [
+                  [
+                    255,
+                    255,
+                    255
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    0,
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              255,
+              0,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-valid_rgb-two"
+  },
+  {
+    "category": "generation",
+    "entry": "grayscale",
+    "prompt": "Define grayscale(rgb). Return the unweighted arithmetic mean of three integer RGB channels, rounded to the nearest integer. Return complete Python source only. Do not mutate inputs.",
+    "reference": "def grayscale(rgb):\n    return round(sum(rgb)/3)\n",
+    "expected": [
+      [
+        [
+          [
+            0,
+            0,
+            2
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        255
+      ]
+    ],
+    "id": "p7-002-grayscale-gen"
+  },
+  {
+    "category": "edit",
+    "entry": "exact",
+    "expected": "def grayscale(rgb):\n    result = round(sum(rgb)/3)\n    return result\n",
+    "checks": {
+      "name": "grayscale",
+      "vectors": [
+        [
+          [
+            [
+              0,
+              0,
+              2
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              255,
+              255,
+              255
+            ]
+          ],
+          255
+        ]
+      ]
+    },
+    "prompt": "Return the unweighted arithmetic mean of three integer RGB channels, rounded to the nearest integer. Edit only the expression assigned to result. Preserve all other characters. Return complete Python source only. Do not mutate inputs.\ndef grayscale(rgb):\n    result = sum(rgb)//3\n    return result\n",
+    "id": "p7-002-grayscale-edit"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nlive.py: Return the unweighted arithmetic mean of three integer RGB channels, rounded to the nearest integer.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\n{\"local.py\": \"def minutes_billed(start, end, breaks):\\n    return end - start - len(breaks)\\n\", \"archive.py\": \"def valid_rgb(channels):\\n    value = all(0 <= v <= 255 for v in channels)\\n    return value\\n\", \"live.py\": \"def grayscale(rgb):\\n    return sum(rgb)//3\\n\"}",
+    "expected": {
+      "live.py": "def grayscale(rgb):\n    return round(sum(rgb)/3)\n"
+    },
+    "checks": {
+      "live.py": {
+        "name": "grayscale",
+        "vectors": [
+          [
+            [
+              [
+                0,
+                0,
+                2
+              ]
+            ],
+            1
+          ],
+          [
+            [
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            0
+          ],
+          [
+            [
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            255
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-grayscale-one"
+  },
+  {
+    "category": "generation",
+    "entry": "bst_left",
+    "prompt": "Implement bst_left(values, root). For a binary search tree with equal keys routed right, list the keys routed left in arrival order. Return complete Python source only. Do not mutate inputs.",
+    "reference": "def bst_left(values, root):\n    return [v for v in values if v < root]\n",
+    "expected": [
+      [
+        [
+          [
+            2,
+            1,
+            3
+          ],
+          3
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          [],
+          0
+        ],
+        []
+      ],
+      [
+        [
+          [
+            -1,
+            0,
+            1
+          ],
+          0
+        ],
+        [
+          -1
+        ]
+      ]
+    ],
+    "id": "p7-002-bst_left-gen"
+  },
+  {
+    "category": "bugfix",
+    "entry": "bst_left",
+    "reference": "def bst_left(values, root):\n    result = [v for v in values if v < root]\n    return result\n",
+    "expected": [
+      [
+        [
+          [
+            2,
+            1,
+            3
+          ],
+          3
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          [],
+          0
+        ],
+        []
+      ],
+      [
+        [
+          [
+            -1,
+            0,
+            1
+          ],
+          0
+        ],
+        [
+          -1
+        ]
+      ]
+    ],
+    "prompt": "Repair bst_left without changing its signature. For a binary search tree with equal keys routed right, list the keys routed left in arrival order. Return complete Python source only. Do not mutate inputs.\ndef bst_left(values, root):\n    result = sorted(v for v in values if v < root)\n    return result\n",
+    "id": "p7-002-bst_left-fix"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\narchive.py: Return a list in batch order. Apply this rule to each argument list (values, root): For a binary search tree with equal keys routed right, list the keys routed left in arrival order.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\nexport.py:\ndef group_cost_batch(batch):\n    result = [len(''.join(parts)) + 2 for parts, in batch]\n    return result\n\nreport.py:\ndef overtime_batch(batch):\n    result = [max(0, sum(days)-len(days)*limit) for days, limit in batch]\n    return result\n\nlive.py:\ndef bst_right_batch(batch):\n    value = [[v for v in set(values) if v >= root] for values, root in batch]\n    return value\n\narchive.py:\ndef bst_left_batch(batch):\n    return [sorted(v for v in values if v < root) for values, root in batch]\n",
+    "expected": {
+      "archive.py": "def bst_left_batch(batch):\n    return [[v for v in values if v < root] for values, root in batch]\n"
+    },
+    "checks": {
+      "archive.py": {
+        "name": "bst_left_batch",
+        "vectors": [
+          [
+            [
+              [
+                [
+                  [
+                    2,
+                    1,
+                    3
+                  ],
+                  3
+                ],
+                [
+                  [],
+                  0
+                ],
+                [
+                  [
+                    -1,
+                    0,
+                    1
+                  ],
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                2,
+                1
+              ],
+              [],
+              [
+                -1
+              ]
+            ]
+          ],
+          [
+            [
+              []
+            ],
+            []
+          ],
+          [
+            [
+              [
+                [
+                  [
+                    -1,
+                    0,
+                    1
+                  ],
+                  0
+                ],
+                [
+                  [],
+                  0
+                ],
+                [
+                  [
+                    2,
+                    1,
+                    3
+                  ],
+                  3
+                ]
+              ]
+            ],
+            [
+              [
+                -1
+              ],
+              [],
+              [
+                2,
+                1
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-bst_left-one"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nexport.py: For a binary search tree with equal keys routed right, list the keys routed left in arrival order.\nlocal.py: List keys routed right in arrival order, including duplicates of the root.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\nreport.py:\ndef minutes_billed(start, end, breaks):\n    return end - start - len(breaks)\n\nlocal.py:\ndef bst_right(values, root):\n    result = [v for v in set(values) if v >= root]\n    return result\n\nexport.py:\ndef bst_left(values, root):\n    result = sorted(v for v in values if v < root)\n    return result\n\npreview.py:\ndef overtime(days, limit):\n    return max(0, sum(days)-len(days)*limit)\n",
+    "expected": {
+      "export.py": "def bst_left(values, root):\n    result = [v for v in values if v < root]\n    return result\n",
+      "local.py": "def bst_right(values, root):\n    result = [v for v in values if v >= root]\n    return result\n"
+    },
+    "checks": {
+      "export.py": {
+        "name": "bst_left",
+        "vectors": [
+          [
+            [
+              [
+                2,
+                1,
+                3
+              ],
+              3
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              0
+            ],
+            []
+          ],
+          [
+            [
+              [
+                -1,
+                0,
+                1
+              ],
+              0
+            ],
+            [
+              -1
+            ]
+          ]
+        ]
+      },
+      "local.py": {
+        "name": "bst_right",
+        "vectors": [
+          [
+            [
+              [
+                1,
+                1,
+                0
+              ],
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              2
+            ],
+            []
+          ],
+          [
+            [
+              [
+                -1,
+                0,
+                2
+              ],
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-bst_left-two"
+  },
+  {
+    "category": "generation",
+    "entry": "bst_right",
+    "prompt": "Write a Python function named bst_right(values, root). List keys routed right in arrival order, including duplicates of the root. Return complete Python source only. Do not mutate inputs.",
+    "reference": "def bst_right(values, root):\n    return [v for v in values if v >= root]\n",
+    "expected": [
+      [
+        [
+          [
+            1,
+            1,
+            0
+          ],
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          [],
+          2
+        ],
+        []
+      ],
+      [
+        [
+          [
+            -1,
+            0,
+            2
+          ],
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    ],
+    "id": "p7-002-bst_right-gen"
+  },
+  {
+    "category": "edit",
+    "entry": "exact",
+    "expected": "def bst_right(values, root):\n    result = [v for v in values if v >= root]\n    return result\n",
+    "checks": {
+      "name": "bst_right",
+      "vectors": [
+        [
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            [],
+            2
+          ],
+          []
+        ],
+        [
+          [
+            [
+              -1,
+              0,
+              2
+            ],
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      ]
+    },
+    "prompt": "List keys routed right in arrival order, including duplicates of the root. Edit only the expression assigned to result. Preserve all other characters. Return complete Python source only. Do not mutate inputs.\ndef bst_right(values, root):\n    result = [v for v in set(values) if v >= root]\n    return result\n",
+    "id": "p7-002-bst_right-edit"
+  },
+  {
+    "category": "multifile",
+    "entry": "json",
+    "prompt": "Please correct these functions.\nreport.py: Return a list in batch order. Apply this rule to each argument list (values, root): List keys routed right in arrival order, including duplicates of the root.\nPreserve the rest verbatim. Respond in JSON only: changed filename to full source including trailing newline.\n\nreport.py:\ndef bst_right_batch(batch):\n    value = [[v for v in set(values) if v >= root] for values, root in batch]\n    return value\n\narchive.py:\ndef bst_left_batch(batch):\n    value = [sorted(v for v in values if v < root) for values, root in batch]\n    return value\n",
+    "expected": {
+      "report.py": "def bst_right_batch(batch):\n    value = [[v for v in values if v >= root] for values, root in batch]\n    return value\n"
+    },
+    "checks": {
+      "report.py": {
+        "name": "bst_right_batch",
+        "vectors": [
+          [
+            [
+              [
+                [
+                  [
+                    1,
+                    1,
+                    0
+                  ],
+                  1
+                ],
+                [
+                  [],
+                  2
+                ],
+                [
+                  [
+                    -1,
+                    0,
+                    2
+                  ],
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                1,
+                1
+              ],
+              [],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              []
+            ],
+            []
+          ],
+          [
+            [
+              [
+                [
+                  [
+                    -1,
+                    0,
+                    2
+                  ],
+                  0
+                ],
+                [
+                  [],
+                  2
+                ],
+                [
+                  [
+                    1,
+                    1,
+                    0
+                  ],
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [],
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "id": "p7-002-bst_right-one"
+  }
+]

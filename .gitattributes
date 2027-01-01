@@ -1,6 +1,23 @@
 # Stable fixture bytes for hash-based assertions on Windows and other platforms.
 fixtures/simple-web-project/* text eol=lf
 
+# Plex 7B records byte hashes before training and evaluation on Windows and WSL.
+benchmarks/p7/*.json text eol=lf
+training/p7/*.json text eol=lf
+
+# Experiment 002 hashes the exact working-tree bytes from the Windows/WSL run.
+docs/PLEX-P7-002-TRAINING-PLAN.md text eol=lf
+scripts/plex_p7_*_002.py text eol=lf
+scripts/plex_p7_functional.py text eol=lf
+scripts/plex_p7_report.py text eol=lf
+scripts/plex_p7_judge.py text eol=lf
+scripts/plex_p7_suite.py text eol=lf
+scripts/plex_p7_train.py text eol=crlf
+scripts/plex_p7_sandbox.py text eol=crlf
+scripts/plex_p7_worker.py text eol=crlf
+scripts/plex_p7_benchmark.py text eol=crlf
+scripts/plex_p7_compare.py text eol=crlf
+
 # Source-catalog byte hashes must survive Windows checkouts unchanged.
 training/dataset-sources.starter-v1.json text eol=lf
 training/dataset-source-lock.json text eol=lf
